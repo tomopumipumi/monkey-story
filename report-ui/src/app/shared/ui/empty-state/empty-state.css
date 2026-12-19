@@ -1,0 +1,16 @@
+.empty-state {
+  color: var(--muted);
+  text-align: center;
+  padding: 32px 16px;
+}
+
+.message {
+  margin: 0;
+  font-size: 13px;
+}
+
+.hint {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  opacity: 0.8;
+}

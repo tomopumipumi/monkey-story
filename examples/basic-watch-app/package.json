@@ -1,0 +1,20 @@
+{
+	"name": "basic-watch-app",
+	"private": true,
+	"version": "1.0.0",
+	"license": "MIT",
+	"type": "module",
+	"scripts": {
+		"sim:start": "$GARMIN_SDK_BIN/connectiq &",
+		"build": "mkdir -p bin && $GARMIN_SDK_BIN/monkeyc -l 3 -d $GARMIN_DEVICE -y $GARMIN_KEY_PATH -f monkey.jungle -o bin/basic-watch-app.prg",
+		"sim:run": "$GARMIN_SDK_BIN/monkeydo bin/basic-watch-app.prg $GARMIN_DEVICE",
+		"dev": "pnpm build && pnpm sim:run",
+		"story": "monkey-story dev",
+		"story:build": "monkey-story build",
+		"story:gen": "monkey-story generate",
+		"story:report": "monkey-story capture --serve"
+	},
+	"devDependencies": {
+		"monkey-story": "workspace:*"
+	}
+}

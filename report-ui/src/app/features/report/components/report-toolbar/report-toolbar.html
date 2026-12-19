@@ -1,0 +1,106 @@
+<header class="toolbar">
+  <div class="breadcrumb">
+    @if (story(); as current) {
+      @for (part of folderSegments(); track $index) {
+        <span class="crumb-folder">{{ part }}</span>
+        <span class="crumb-sep">/</span>
+      }
+      <span class="crumb-story">{{ current.label }}</span>
+    } @else {
+      <span class="crumb-folder">{{ i18n.t('toolbar.noStory') }}</span>
+    }
+  </div>
+
+  <div class="controls">
+    <app-segmented-control
+      [options]="viewModeOptions()"
+      [value]="viewMode()"
+      ariaLabel="View mode"
+      (valueChange)="viewModeChange.emit($event)"
+    />
+
+    @if (viewMode() === 'single') {
+      <div class="single-controls">
+        <button
+          class="btn"
+          type="button"
+          [title]="i18n.t('toolbar.prevDevice')"
+          (click)="prevDevice.emit()"
+        >
+          ←
+        </button>
+        <select
+          class="select"
+          aria-label="Select device"
+          [value]="selectedDeviceId() ?? ''"
+          (change)="onDeviceSelect($event)"
+        >
+          @for (dev of devices(); track dev.deviceId) {
+            <option [value]="dev.deviceId" [selected]="dev.deviceId === selectedDeviceId()">
+              {{ dev.deviceId }}{{ dev.status === 'ok' ? '' : ' (' + dev.status + ')' }}
+            </option>
+          }
+        </select>
+        <button
+          class="btn"
+          type="button"
+          [title]="i18n.t('toolbar.nextDevice')"
+          (click)="nextDevice.emit()"
+        >
+          →
+        </button>
+        <button class="btn" type="button" (click)="toggleActualSize.emit()">
+          {{ actualSize() ? i18n.t('toolbar.scaleActual') : i18n.t('toolbar.scaleFit') }}
+        </button>
+      </div>
+    } @else {
+      <label class="slider-wrap">
+        <span>{{ i18n.t('toolbar.size') }}</span>
+        <input
+          type="range"
+          min="180"
+          max="440"
+          [value]="cardMinWidth()"
+          (input)="onCardSizeInput($event)"
+        />
+      </label>
+    }
+
+    @if (hasSources()) {
+      <button
+        class="btn"
+        [class.active]="showSource()"
+        type="button"
+        [attr.aria-pressed]="showSource()"
+        [title]="i18n.t('toolbar.toggleCodeTitle')"
+        (click)="toggleSource.emit()"
+      >
+        {{ i18n.t('toolbar.code') }}
+      </button>
+    }
+
+    <select
+      class="select"
+      aria-label="Canvas background"
+      [value]="bgMode()"
+      (change)="onBgSelect($event)"
+    >
+      <option value="dark">{{ i18n.t('toolbar.bgDark') }}</option>
+      <option value="checker">{{ i18n.t('toolbar.bgChecker') }}</option>
+      <option value="light">{{ i18n.t('toolbar.bgLight') }}</option>
+    </select>
+
+    <select
+      class="select"
+      aria-label="Language"
+      [value]="i18n.locale()"
+      (change)="onLocaleSelect($event)"
+    >
+      @for (lang of i18n.locales; track lang.code) {
+        <option [value]="lang.code" [selected]="lang.code === i18n.locale()">
+          {{ lang.label }}
+        </option>
+      }
+    </select>
+  </div>
+</header>

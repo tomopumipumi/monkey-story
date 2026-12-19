@@ -1,0 +1,70 @@
+.toolbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  min-width: 0;
+}
+.crumb-folder {
+  color: var(--muted);
+}
+.crumb-sep {
+  color: #484f58;
+}
+.crumb-story {
+  font-weight: 700;
+  color: var(--text);
+}
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.single-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.select,
+.btn {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.select:hover,
+.btn:hover {
+  border-color: var(--accent);
+}
+.slider-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.slider-wrap input {
+  width: 88px;
+  accent-color: var(--accent);
+}
+
+.btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}

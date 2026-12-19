@@ -1,0 +1,40 @@
+:root {
+  --bg: #0d1117;
+  --sidebar: #11161d;
+  --surface: #161b22;
+  --surface-hover: #1f2630;
+  --border: #2a313c;
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --accent-contrast: #06131c;
+  --folder: #f59e0b;
+  --text: #f0f6fc;
+  --muted: #8b949e;
+  --ok: #22c55e;
+  --ok-soft: rgba(34, 197, 94, 0.16);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.16);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 13px;
+  overflow: hidden;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}

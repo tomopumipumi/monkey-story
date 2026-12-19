@@ -1,0 +1,13 @@
+node_modules/
+dist/
+bin/
+.monkey-story/
+monkey-story-dist/
+monkey-story-static/
+*.prg
+*.prg.debug.xml
+**/.angular
+**/.pnpm-store
+
+repomix-output.xml
+repomix.config.json

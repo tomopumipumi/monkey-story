@@ -1,0 +1,22 @@
+<div class="device-grid" [style.--card-min.px]="cardMinWidth()">
+  @for (dev of devices(); track dev.deviceId) {
+    @let imgSrc = dev.images[story().id];
+    <button type="button" class="device-card" (click)="selectDevice.emit(dev.deviceId)">
+      <div class="card-head">
+        <span class="device-name">{{ dev.deviceId }}</span>
+        <app-status-badge
+          [label]="imgSrc ? i18n.t('stage.captured') : dev.status.toUpperCase()"
+          [tone]="imgSrc ? 'ok' : 'danger'"
+        />
+      </div>
+
+      <div class="card-body">
+        @if (imgSrc) {
+          <img [src]="imgSrc" [alt]="dev.deviceId + ' - ' + story().label" loading="lazy" />
+        } @else {
+          <app-error-box [message]="dev.error ?? i18n.t('stage.noImage')" />
+        }
+      </div>
+    </button>
+  }
+</div>

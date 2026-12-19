@@ -1,0 +1,50 @@
+<section class="source-panel" aria-label="Story source code">
+  <header class="source-header">
+    <div class="source-meta">
+      @if (source(); as src) {
+        <span class="source-file" [title]="src.filePath">{{ src.filePath }}</span>
+        @if (rangeBadge(); as badge) {
+          <span class="source-range">{{ badge }}</span>
+        }
+      } @else {
+        <span class="source-file">{{ i18n.t('toolbar.code') }}</span>
+      }
+    </div>
+
+    <div class="source-actions">
+      @if (source()?.startLine) {
+        <button type="button" class="source-btn" (click)="jumpToHighlight()">
+          {{ i18n.t('source.jumpToStory') }}
+        </button>
+      }
+      @if (source()) {
+        <button type="button" class="source-btn" (click)="copyCode()">
+          {{ copied() ? i18n.t('source.copied') : i18n.t('source.copy') }}
+        </button>
+      }
+      <button
+        type="button"
+        class="source-btn close-btn"
+        [attr.aria-label]="i18n.t('source.close')"
+        [title]="i18n.t('source.close')"
+        (click)="closePanel.emit()"
+      >
+        &times;
+      </button>
+    </div>
+  </header>
+
+  @if (source()) {
+    <div class="code-scroll" #codeScroll>
+      <pre class="code-block"><code>@for (line of lines(); track line.lineNumber) {<span
+        class="code-line"
+        [class.highlighted]="isHighlighted(line.lineNumber)"
+        [attr.data-line]="line.lineNumber"
+      ><span class="line-num">{{ line.lineNumber }}</span><span class="line-text">@for (tok of line.tokens; track $index) {<span [class]="'tok-' + tok.kind">{{ tok.text }}</span>}</span></span>}</code></pre>
+    </div>
+  } @else {
+    <div class="code-empty">
+      <app-empty-state [message]="i18n.t('source.unavailable')" />
+    </div>
+  }
+</section>

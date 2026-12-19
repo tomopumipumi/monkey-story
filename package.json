@@ -1,0 +1,72 @@
+{
+	"name": "monkey-story",
+	"version": "0.1.0",
+	"description": "UI component explorer & preview runner for Garmin Connect IQ (Monkey C)",
+	"license": "MIT",
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"bin": {
+		"monkey-story": "./dist/cli.js"
+	},
+	"files": [
+		"dist",
+		"templates",
+		"monkey-story.schema.json"
+	],
+	"engines": {
+		"node": ">=20"
+	},
+	"keywords": [
+		"garmin",
+		"connect-iq",
+		"monkey-c",
+		"storybook",
+		"ui"
+	],
+	"packageManager": "pnpm@10.33.2",
+	"author": "Ichimura Tomoo",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/tomopumipumi/monkey-story.git"
+	},
+	"homepage": "https://github.com/tomopumipumi/monkey-story#readme",
+	"bugs": {
+		"url": "https://github.com/tomopumipumi/monkey-story/issues"
+	},
+	"scripts": {
+		"build:cli": "tsup",
+		"build:report": "pnpm --filter report-ui build",
+		"build": "pnpm build:cli && pnpm build:report",
+		"dev:cli": "tsup --watch",
+		"dev:report": "pnpm --filter report-ui start",
+		"typecheck": "tsc --noEmit",
+		"lint": "biome check .",
+		"fmt": "biome format --write .",
+		"fix": "biome check --write . && pnpm --filter report-ui fix",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
+		"example:gen": "pnpm build:cli && pnpm --filter basic-watch-app story:gen",
+		"example:dev": "pnpm build:cli && pnpm --filter basic-watch-app story",
+		"example:build": "pnpm build:cli && pnpm --filter basic-watch-app story:build",
+		"example:app:build": "pnpm --filter basic-watch-app build",
+		"example:report": "pnpm --filter basic-watch-app story:report",
+		"example:check": "pnpm check && pnpm example:app:build && pnpm --filter basic-watch-app story:build",
+		"clean": "node scripts/clean.mjs",
+		"clean:all": "node scripts/clean.mjs --all",
+		"pack:check": "pnpm build && pnpm pack --dry-run",
+		"prepublishOnly": "pnpm check"
+	},
+	"dependencies": {
+		"chokidar": "^6.0.1",
+		"tinyglobby": "^0.2.17"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.11",
+		"@types/node": "^22.10.0",
+		"tsup": "^8.3.5",
+		"typescript": "^5.7.2",
+		"vitest": "^2.1.8"
+	}
+}

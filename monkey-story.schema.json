@@ -1,0 +1,80 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://unpkg.com/monkey-story/monkey-story.schema.json",
+	"title": "monkey-story configuration",
+	"type": "object",
+	"additionalProperties": false,
+	"properties": {
+		"$schema": {
+			"type": "string",
+			"description": "Path or URL to the JSON Schema for editor autocompletion."
+		},
+		"stories": {
+			"type": "array",
+			"description": "Glob patterns or directory entries for *.stories.mc files.",
+			"items": {
+				"oneOf": [
+					{ "type": "string" },
+					{
+						"type": "object",
+						"required": ["directory"],
+						"additionalProperties": false,
+						"properties": {
+							"directory": { "type": "string" },
+							"files": { "type": "string", "default": "**/*.stories.mc" },
+							"titlePrefix": { "type": "string" }
+						}
+					}
+				]
+			}
+		},
+		"device": {
+			"type": "string",
+			"description": "Default target Garmin device ID for dev/build (e.g. fr265)."
+		},
+		"capture": {
+			"type": "object",
+			"additionalProperties": false,
+			"description": "Default options for \"monkey-story capture\" (overridable via CLI flags).",
+			"properties": {
+				"devices": {
+					"type": "array",
+					"items": { "type": "string" },
+					"description": "Default target device IDs for capture (merged into generated manifest.xml if missing)."
+				},
+				"display": {
+					"type": "string",
+					"enum": ["auto", "gui", "xvfb"],
+					"default": "auto",
+					"description": "Display mode on Linux (auto: use existing DISPLAY or fallback to Xvfb, gui: require existing DISPLAY, xvfb: always run headless under Xvfb)."
+				},
+				"delayMs": {
+					"type": "integer",
+					"minimum": 1,
+					"default": 900,
+					"description": "Wait time in ms after story ready before advancing."
+				},
+				"settleMs": {
+					"type": "integer",
+					"minimum": 1,
+					"default": 250,
+					"description": "Wait time in ms after render before emitting ready."
+				},
+				"timeoutMs": {
+					"type": "integer",
+					"minimum": 1,
+					"description": "Optional hard cap in ms per device (omit to rely on progress-based stall detection)."
+				},
+				"reportDir": {
+					"type": "string",
+					"description": "Output directory for the generated HTML capture report."
+				},
+				"includeSource": {
+					"type": "boolean",
+					"default": true,
+					"description": "Embed .stories.mc source code into the HTML report (set false when sharing visual-only reports)."
+				}
+			}
+		}
+	}
+}

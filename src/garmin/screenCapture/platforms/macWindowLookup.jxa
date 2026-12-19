@@ -1,0 +1,29 @@
+ObjC.import("CoreGraphics");
+ObjC.import("Foundation");
+
+const opts =
+	$.kCGWindowListOptionOnScreenOnly | $.kCGWindowListExcludeDesktopElements;
+const list = ObjC.deepUnwrap(
+	$.CGWindowListCopyWindowInfo(opts, $.kCGNullWindowID),
+);
+const candidates = list.filter((w) => {
+	const layer = Number(w.kCGWindowLayer || 0);
+	const bounds = w.kCGWindowBounds || {};
+	return (
+		layer === 0 &&
+		Number(bounds.Width || 0) > 100 &&
+		Number(bounds.Height || 0) > 100
+	);
+});
+
+const target =
+	candidates.find((w) =>
+		/^simulator$|connect\s*iq\s*(device\s*)?simulator/i.test(
+			String(w.kCGWindowOwnerName || ""),
+		),
+	) || candidates.find((w) => /^connect\s*iq/i.test(String(w.kCGWindowName || "")));
+
+if (!target) {
+	throw new Error("Connect IQ Simulator window not found.");
+}
+String(target.kCGWindowNumber);

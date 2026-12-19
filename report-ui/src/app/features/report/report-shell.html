@@ -1,0 +1,94 @@
+<div
+  class="shell"
+  [class.resizing]="isResizing()"
+  [class.source-open]="store.hasSources() && store.showSource()"
+  [style.--sidebar-width.px]="store.sidebarWidth()"
+>
+  <app-sidebar-tree
+    [projectName]="store.projectName()"
+    [deviceCount]="store.devices().length"
+    [storyCount]="store.filteredStories().length"
+    [search]="store.search()"
+    [rows]="store.treeRows()"
+    [selectedStoryId]="store.selectedStoryId()"
+    (searchChange)="store.setSearch($event)"
+    (toggleFolder)="store.toggleFolder($event)"
+    (selectStory)="store.selectStory($event)"
+    (expandAll)="store.expandAllFolders()"
+    (collapseAll)="store.collapseAllFolders()"
+  />
+
+  <div
+    class="resizer"
+    role="separator"
+    tabindex="0"
+    aria-orientation="vertical"
+    [attr.aria-label]="i18n.t('sidebar.resizeLabel')"
+    [attr.aria-valuemin]="minSidebarWidth"
+    [attr.aria-valuemax]="maxSidebarWidth"
+    [attr.aria-valuenow]="store.sidebarWidth()"
+    [title]="i18n.t('sidebar.resizeHint')"
+    (pointerdown)="onResizePointerDown($event)"
+    (pointermove)="onResizePointerMove($event)"
+    (pointerup)="onResizePointerUp($event)"
+    (pointercancel)="onResizePointerUp($event)"
+    (dblclick)="store.resetSidebarWidth()"
+    (keydown)="onResizeKeydown($event)"
+  ></div>
+
+  <main class="main">
+    <app-report-toolbar
+      [story]="store.selectedStory()"
+      [viewMode]="store.viewMode()"
+      [devices]="store.devices()"
+      [selectedDeviceId]="store.selectedDeviceId()"
+      [actualSize]="store.actualSize()"
+      [cardMinWidth]="store.cardMinWidth()"
+      [bgMode]="store.bgMode()"
+      [hasSources]="store.hasSources()"
+      [showSource]="store.showSource()"
+      (toggleSource)="store.toggleSource()"
+      (viewModeChange)="store.setViewMode($event)"
+      (deviceSelect)="store.selectDevice($event)"
+      (prevDevice)="store.stepDevice(-1)"
+      (nextDevice)="store.stepDevice(1)"
+      (toggleActualSize)="store.toggleActualSize()"
+      (cardMinWidthChange)="store.setCardMinWidth($event)"
+      (bgModeChange)="store.setBgMode($event)"
+    />
+
+    <section class="stage" [class]="'stage bg-' + store.bgMode()">
+      @if (store.selectedStory(); as story) {
+        @if (store.viewMode() === 'all') {
+          <app-device-grid
+            [story]="story"
+            [devices]="store.devices()"
+            [cardMinWidth]="store.cardMinWidth()"
+            (selectDevice)="store.openSingleDevice($event)"
+          />
+        } @else {
+          <app-single-device-view
+            [story]="story"
+            [device]="store.selectedDevice()"
+            [devices]="store.devices()"
+            [actualSize]="store.actualSize()"
+            (selectDevice)="store.selectDevice($event)"
+            (toggleActualSize)="store.toggleActualSize()"
+          />
+        }
+      } @else {
+        <app-empty-state
+          [message]="i18n.t('stage.emptyTitle')"
+          [hint]="i18n.t('stage.emptyHint')"
+        />
+      }
+    </section>
+
+    @if (store.hasSources() && store.showSource()) {
+      <app-story-source-panel
+        [source]="store.selectedStorySource()"
+        (closePanel)="store.setShowSource(false)"
+      />
+    }
+  </main>
+</div>
