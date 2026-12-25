@@ -6,6 +6,7 @@ export interface FolderTreeNode {
   readonly folders: readonly FolderTreeNode[];
   readonly stories: readonly CapturedStoryItem[];
   readonly totalStoryCount: number;
+  readonly errorStoryCount: number;
 }
 
 export type TreeRow =
@@ -17,12 +18,14 @@ export type TreeRow =
       readonly depth: number;
       readonly isOpen: boolean;
       readonly count: number;
+      readonly errorCount: number;
     }
   | {
       readonly kind: 'story';
       readonly key: string;
       readonly story: CapturedStoryItem;
       readonly depth: number;
+      readonly errorCount: number;
     };
 
 interface MutableFolderNode {
@@ -32,12 +35,19 @@ interface MutableFolderNode {
   readonly stories: CapturedStoryItem[];
 }
 
-const freezeNode = (node: MutableFolderNode): FolderTreeNode => {
+const EMPTY_ERROR_COUNTS: ReadonlyMap<string, number> = new Map();
+
+const freezeNode = (
+  node: MutableFolderNode,
+  storyErrorCounts: ReadonlyMap<string, number>,
+): FolderTreeNode => {
   const folders = [...node.folders.values()]
     .sort((a, b) => a.name.localeCompare(b.name, 'en'))
-    .map(freezeNode);
+    .map((child) => freezeNode(child, storyErrorCounts));
 
   const childCount = folders.reduce((sum, f) => sum + f.totalStoryCount, 0);
+  const ownErrorStories = node.stories.filter((s) => (storyErrorCounts.get(s.id) ?? 0) > 0).length;
+  const childErrorStories = folders.reduce((sum, f) => sum + f.errorStoryCount, 0);
 
   return {
     name: node.name,
@@ -45,10 +55,14 @@ const freezeNode = (node: MutableFolderNode): FolderTreeNode => {
     folders,
     stories: [...node.stories],
     totalStoryCount: node.stories.length + childCount,
+    errorStoryCount: ownErrorStories + childErrorStories,
   };
 };
 
-export const buildFolderTree = (stories: readonly CapturedStoryItem[]): FolderTreeNode => {
+export const buildFolderTree = (
+  stories: readonly CapturedStoryItem[],
+  storyErrorCounts: ReadonlyMap<string, number> = EMPTY_ERROR_COUNTS,
+): FolderTreeNode => {
   const root: MutableFolderNode = {
     name: '',
     path: '',
@@ -74,7 +88,7 @@ export const buildFolderTree = (stories: readonly CapturedStoryItem[]): FolderTr
     current.stories.push(story);
   }
 
-  return freezeNode(root);
+  return freezeNode(root, storyErrorCounts);
 };
 
 export const collectAllFolderPaths = (node: FolderTreeNode): readonly string[] => [
@@ -86,6 +100,7 @@ export const flattenTreeRows = (
   node: FolderTreeNode,
   collapsedFolders: ReadonlySet<string>,
   forceOpen: boolean,
+  storyErrorCounts: ReadonlyMap<string, number> = EMPTY_ERROR_COUNTS,
   depth = 0,
 ): readonly TreeRow[] => {
   const folderRows = node.folders.flatMap((folder): readonly TreeRow[] => {
@@ -98,9 +113,13 @@ export const flattenTreeRows = (
       depth,
       isOpen,
       count: folder.totalStoryCount,
+      errorCount: folder.errorStoryCount,
     };
     return isOpen
-      ? [header, ...flattenTreeRows(folder, collapsedFolders, forceOpen, depth + 1)]
+      ? [
+          header,
+          ...flattenTreeRows(folder, collapsedFolders, forceOpen, storyErrorCounts, depth + 1),
+        ]
       : [header];
   });
 
@@ -109,6 +128,7 @@ export const flattenTreeRows = (
     key: `story:${story.id}`,
     story,
     depth,
+    errorCount: storyErrorCounts.get(story.id) ?? 0,
   }));
 
   return [...folderRows, ...storyRows];

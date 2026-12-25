@@ -1,0 +1,31 @@
+:host {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--sidebar-width, 290px) - 4px);
+  width: 8px;
+  cursor: col-resize;
+  z-index: 20;
+  touch-action: none;
+}
+
+:host::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 2px;
+  background: transparent;
+  transition: background-color 0.14s ease;
+}
+
+:host(:hover)::after,
+:host(:focus-visible)::after,
+:host(.resizing)::after {
+  background: var(--accent);
+}
+
+:host(:focus-visible) {
+  outline: none;
+}

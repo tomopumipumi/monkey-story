@@ -8,35 +8,14 @@
   gap: 12px;
   flex-wrap: wrap;
 }
-.breadcrumb {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  min-width: 0;
-}
-.crumb-folder {
-  color: var(--muted);
-}
-.crumb-sep {
-  color: #484f58;
-}
-.crumb-story {
-  font-weight: 700;
-  color: var(--text);
-}
+
 .controls {
   display: flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
 }
-.single-controls {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.select,
+
 .btn {
   background: var(--bg);
   border: 1px solid var(--border);
@@ -46,20 +25,9 @@
   font-size: 12px;
   cursor: pointer;
 }
-.select:hover,
+
 .btn:hover {
   border-color: var(--accent);
-}
-.slider-wrap {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--muted);
-  font-size: 11px;
-}
-.slider-wrap input {
-  width: 88px;
-  accent-color: var(--accent);
 }
 
 .btn.active {
@@ -67,4 +35,40 @@
   border-color: var(--accent);
   color: var(--accent);
   font-weight: 600;
+}
+
+.toolbar-leading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.sidebar-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 7px;
+  flex-shrink: 0;
+}
+
+.sidebar-icon {
+  display: block;
+}
+
+@media (max-width: 768px) {
+  .toolbar {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .controls {
+    width: 100%;
+    gap: 6px;
+  }
+
+  app-grid-size-slider {
+    display: none;
+  }
 }

@@ -16,6 +16,12 @@ const INITIAL_STALL_TIMEOUT_MS = 45_000;
 const DEFAULT_STEP_STALL_TIMEOUT_MS = 30_000;
 const MAX_RECENT_LOGS = 20;
 
+export interface SingleDeviceCaptureResult {
+	readonly images: Readonly<Record<string, string>>;
+	readonly skipped: Readonly<Record<string, string>>;
+	readonly errors: Readonly<Record<string, string>>;
+}
+
 const toSafeFileName = (
 	index: number,
 	folderPath: string,
@@ -30,6 +36,24 @@ const toSafeFileName = (
 	return `${prefix}-${slug || "story"}.png`;
 };
 
+const registerStory = (
+	storyMap: Map<string, CapturedStoryItem>,
+	index: number,
+	folderPath: string,
+	label: string,
+): string => {
+	const storyId = folderPath ? `${folderPath}::${label}` : label;
+	if (!storyMap.has(storyId)) {
+		storyMap.set(storyId, {
+			id: storyId,
+			folderPath,
+			label,
+			order: index,
+		});
+	}
+	return storyId;
+};
+
 export const captureSingleDevice = (
 	sdkBin: string | undefined,
 	deviceId: string,
@@ -37,9 +61,12 @@ export const captureSingleDevice = (
 	captureFn: CaptureWindowFn,
 	options: RunAllDeviceCapturesOptions,
 	storyMap: Map<string, CapturedStoryItem>,
-): Promise<Readonly<Record<string, string>>> =>
+): Promise<SingleDeviceCaptureResult> =>
 	new Promise((resolve, reject) => {
 		const images: Record<string, string> = {};
+		const skipped: Record<string, string> = {};
+		const errors: Record<string, string> = {};
+
 		const explicitTotalTimeoutMs = options.deviceTimeoutMs;
 		const stepStallTimeoutMs =
 			options.stepStallTimeoutMs ?? DEFAULT_STEP_STALL_TIMEOUT_MS;
@@ -61,6 +88,8 @@ export const captureSingleDevice = (
 		let inFlightCaptures = 0;
 		let readyCount = 0;
 		let capturedCount = 0;
+		let skippedCount = 0;
+		let errorCount = 0;
 		let lastStartedLabel: string | undefined;
 		let lastReadyLabel: string | undefined;
 		let stallTimer: NodeJS.Timeout | undefined;
@@ -76,6 +105,8 @@ export const captureSingleDevice = (
 		const formatProgress = (): string => {
 			const parts = [
 				`captured=${capturedCount}/${readyCount}`,
+				...(skippedCount > 0 ? [`skipped=${skippedCount}`] : []),
+				...(errorCount > 0 ? [`errors=${errorCount}`] : []),
 				`lastReady=${lastReadyLabel ?? "none"}`,
 			];
 			if (lastStartedLabel && lastStartedLabel !== lastReadyLabel) {
@@ -106,7 +137,7 @@ export const captureSingleDevice = (
 				if (err) {
 					reject(err);
 				} else {
-					resolve(images);
+					resolve({ images, skipped, errors });
 				}
 			});
 		};
@@ -145,6 +176,7 @@ export const captureSingleDevice = (
 				const folderPath = startMatch[2] ?? "";
 				const label = startMatch[3] ?? `Story ${index}`;
 				const displayPath = folderPath ? `${folderPath}/${label}` : label;
+				registerStory(storyMap, index, folderPath, label);
 				lastStartedLabel = `#${index} ${displayPath}`;
 				return;
 			}
@@ -154,8 +186,12 @@ export const captureSingleDevice = (
 				const index = Number(skipMatch[1]);
 				const folderPath = skipMatch[2] ?? "";
 				const label = skipMatch[3] ?? `Story ${index}`;
-				const reason = skipMatch[4] ?? "skipped";
+				const reason = skipMatch[4] || "skipped";
 				const displayPath = folderPath ? `${folderPath}/${label}` : label;
+				const storyId = registerStory(storyMap, index, folderPath, label);
+
+				skipped[storyId] = reason;
+				skippedCount += 1;
 				options.onProgress?.(
 					`  [${deviceId}] skipped: ${displayPath} (${reason})`,
 				);
@@ -170,12 +206,19 @@ export const captureSingleDevice = (
 				const index = Number(errorMatch[1]);
 				const folderPath = errorMatch[2] ?? "";
 				const label = errorMatch[3] ?? `Story ${index}`;
-				const msg = errorMatch[4] ?? "Unknown error";
+				const msg = errorMatch[4] || "Unknown error";
 				const displayPath = folderPath ? `${folderPath}/${label}` : label;
+				const storyId = registerStory(storyMap, index, folderPath, label);
+
+				errors[storyId] = msg;
+				errorCount += 1;
 				options.onProgress?.(
 					`  [${deviceId}] story error (#${index} ${displayPath}): ${msg}`,
 				);
 				pushLog(line);
+				if (inFlightCaptures === 0) {
+					resetStallTimer(stepStallTimeoutMs);
+				}
 				return;
 			}
 
@@ -184,20 +227,11 @@ export const captureSingleDevice = (
 				const index = Number(readyMatch[1]);
 				const folderPath = readyMatch[2] ?? "";
 				const label = readyMatch[3] ?? `Story ${index}`;
-				const storyId = folderPath ? `${folderPath}::${label}` : label;
 				const displayPath = folderPath ? `${folderPath}/${label}` : label;
+				const storyId = registerStory(storyMap, index, folderPath, label);
 
 				readyCount += 1;
 				lastReadyLabel = `#${index} ${displayPath}`;
-
-				if (!storyMap.has(storyId)) {
-					storyMap.set(storyId, {
-						id: storyId,
-						folderPath,
-						label,
-						order: index,
-					});
-				}
 
 				const fileName = toSafeFileName(index, folderPath, label);
 				const relPosix = `images/${deviceId}/${fileName}`;
@@ -258,7 +292,11 @@ export const captureSingleDevice = (
 			if (!settled) {
 				captureQueue
 					.then(() => {
-						if (Object.keys(images).length > 0 && code === 0) {
+						const hasAnyOutcome =
+							Object.keys(images).length > 0 ||
+							Object.keys(skipped).length > 0 ||
+							Object.keys(errors).length > 0;
+						if (hasAnyOutcome && code === 0) {
 							finish();
 						} else {
 							finish(

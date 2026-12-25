@@ -1,58 +1,43 @@
 <div class="single-layout">
   @if (device(); as dev) {
-    @let imgSrc = dev.images[story().id];
-    <div class="single-preview">
-      <div class="single-frame">
-        @if (imgSrc) {
-          <button
-            type="button"
-            class="zoom-trigger"
-            [class.actual]="actualSize()"
-            [title]="i18n.t('stage.toggleZoomTitle')"
-            (click)="toggleActualSize.emit()"
-          >
-            <img
-              [src]="imgSrc"
-              [alt]="dev.deviceId + ' - ' + story().label"
+    @if (outcome(); as current) {
+      <div class="single-preview">
+        <div class="single-frame">
+          @if (current.kind === 'captured') {
+            <button
+              type="button"
+              class="zoom-trigger"
               [class.actual]="actualSize()"
-              [class.fit]="!actualSize()"
-            />
-          </button>
-        } @else {
-          <app-error-box
-            [title]="dev.status.toUpperCase()"
-            [message]="dev.error ?? i18n.t('stage.noImage')"
-          />
-        }
+              [title]="i18n.t('stage.toggleZoomTitle')"
+              (click)="toggleActualSize.emit()"
+            >
+              <img
+                [src]="current.imageSrc"
+                [alt]="dev.deviceId + ' - ' + story().label"
+                [class.actual]="actualSize()"
+                [class.fit]="!actualSize()"
+              />
+            </button>
+          } @else {
+            <app-story-outcome-fallback [outcome]="current" [showDeviceStatusTitle]="true" />
+          }
 
-        <div class="single-caption">
-          <strong>{{ dev.deviceId }}</strong>
-          <app-status-badge
-            [label]="imgSrc ? i18n.t('stage.captured') : dev.status.toUpperCase()"
-            [tone]="imgSrc ? 'ok' : 'danger'"
-          />
-          <span>{{ scaleLabel() }}</span>
+          <div class="single-caption">
+            <strong>{{ dev.deviceId }}</strong>
+            <app-story-outcome-badge [outcome]="current" />
+            @if (current.kind === 'captured') {
+              <span>{{ scaleLabel() }}</span>
+            }
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="filmstrip" role="listbox" aria-label="Devices">
-      @for (item of devices(); track item.deviceId) {
-        @let thumb = item.images[story().id];
-        <button
-          type="button"
-          class="strip-item"
-          [class.active]="item.deviceId === dev.deviceId"
-          (click)="selectDevice.emit(item.deviceId)"
-        >
-          @if (thumb) {
-            <img [src]="thumb" [alt]="item.deviceId" />
-          } @else {
-            <div class="strip-missing">ERR</div>
-          }
-          <span>{{ item.deviceId }}</span>
-        </button>
-      }
-    </div>
+      <app-device-filmstrip
+        [storyId]="story().id"
+        [devices]="devices()"
+        [selectedDeviceId]="dev.deviceId"
+        (selectDevice)="selectDevice.emit($event)"
+      />
+    }
   }
 </div>

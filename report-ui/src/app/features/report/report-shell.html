@@ -1,40 +1,58 @@
 <div
   class="shell"
   [class.resizing]="isResizing()"
-  [class.source-open]="store.hasSources() && store.showSource()"
-  [style.--sidebar-width.px]="store.sidebarWidth()"
+  [class.resizing-vertical]="isResizingSource()"
+  [class.sidebar-collapsed]="!store.isCompactViewport() && !store.sidebarOpen()"
+  [class.compact]="store.isCompactViewport()"
+  [class.drawer-open]="store.isCompactViewport() && store.mobileSidebarOpen()"
+  [class.source-open]="isSourceOpen()"
+  [style.--sidebar-width.px]="store.effectiveSidebarWidth()"
+  [style.--source-panel-height.px]="isSourceOpen() ? store.sourcePanelHeight() : 0"
 >
-  <app-sidebar-tree
-    [projectName]="store.projectName()"
-    [deviceCount]="store.devices().length"
-    [storyCount]="store.filteredStories().length"
-    [search]="store.search()"
-    [rows]="store.treeRows()"
-    [selectedStoryId]="store.selectedStoryId()"
-    (searchChange)="store.setSearch($event)"
-    (toggleFolder)="store.toggleFolder($event)"
-    (selectStory)="store.selectStory($event)"
-    (expandAll)="store.expandAllFolders()"
-    (collapseAll)="store.collapseAllFolders()"
-  />
-
   <div
-    class="resizer"
-    role="separator"
-    tabindex="0"
-    aria-orientation="vertical"
-    [attr.aria-label]="i18n.t('sidebar.resizeLabel')"
-    [attr.aria-valuemin]="minSidebarWidth"
-    [attr.aria-valuemax]="maxSidebarWidth"
-    [attr.aria-valuenow]="store.sidebarWidth()"
-    [title]="i18n.t('sidebar.resizeHint')"
-    (pointerdown)="onResizePointerDown($event)"
-    (pointermove)="onResizePointerMove($event)"
-    (pointerup)="onResizePointerUp($event)"
-    (pointercancel)="onResizePointerUp($event)"
-    (dblclick)="store.resetSidebarWidth()"
-    (keydown)="onResizeKeydown($event)"
-  ></div>
+    class="sidebar-pane"
+    [inert]="!store.isSidebarVisible()"
+    [attr.aria-hidden]="!store.isSidebarVisible()"
+  >
+    <app-sidebar-tree
+      [projectName]="store.projectName()"
+      [deviceCount]="store.devices().length"
+      [storyCount]="store.filteredStories().length"
+      [errorStoryCount]="store.totalErrorStoryCount()"
+      [errorsOnly]="store.errorsOnly()"
+      [search]="store.search()"
+      [rows]="store.treeRows()"
+      [selectedStoryId]="store.selectedStoryId()"
+      [showCloseButton]="store.isCompactViewport()"
+      (searchChange)="store.setSearch($event)"
+      (toggleErrorsOnly)="store.toggleErrorsOnly()"
+      (toggleFolder)="store.toggleFolder($event)"
+      (selectStory)="store.selectStory($event)"
+      (expandAll)="store.expandAllFolders()"
+      (collapseAll)="store.collapseAllFolders()"
+      (closeSidebar)="store.closeMobileSidebar()"
+    />
+  </div>
+
+  @if (store.isCompactViewport() && store.mobileSidebarOpen()) {
+    <button
+      type="button"
+      class="sidebar-backdrop"
+      [attr.aria-label]="i18n.t('sidebar.close')"
+      (click)="store.closeMobileSidebar()"
+    ></button>
+  }
+
+  @if (showDesktopResizer()) {
+    <app-sidebar-resizer
+      [width]="store.sidebarWidth()"
+      [minWidth]="minSidebarWidth"
+      [maxWidth]="maxSidebarWidth"
+      (widthChange)="store.setSidebarWidth($event)"
+      (resetWidth)="store.resetSidebarWidth()"
+      (resizingChange)="isResizing.set($event)"
+    />
+  }
 
   <main class="main">
     <app-report-toolbar
@@ -47,6 +65,8 @@
       [bgMode]="store.bgMode()"
       [hasSources]="store.hasSources()"
       [showSource]="store.showSource()"
+      [sidebarOpen]="store.isSidebarVisible()"
+      (toggleSidebar)="store.toggleSidebar()"
       (toggleSource)="store.toggleSource()"
       (viewModeChange)="store.setViewMode($event)"
       (deviceSelect)="store.selectDevice($event)"
@@ -57,7 +77,11 @@
       (bgModeChange)="store.setBgMode($event)"
     />
 
-    <section class="stage" [class]="'stage bg-' + store.bgMode()">
+    <section
+      class="stage"
+      [class]="'stage bg-' + store.bgMode()"
+      [class.hidden]="isSourceMaximized()"
+    >
       @if (store.selectedStory(); as story) {
         @if (store.viewMode() === 'all') {
           <app-device-grid
@@ -84,9 +108,22 @@
       }
     </section>
 
-    @if (store.hasSources() && store.showSource()) {
+    @if (isSourceOpen()) {
+      @if (!store.sourcePanelMaximized()) {
+        <app-source-panel-resizer
+          [height]="store.sourcePanelHeight()"
+          [minHeight]="minSourcePanelHeight"
+          [maxHeight]="maxSourcePanelHeight()"
+          (heightChange)="store.setSourcePanelHeight($event)"
+          (resetHeight)="store.resetSourcePanelHeight()"
+          (resizingChange)="isResizingSource.set($event)"
+        />
+      }
+
       <app-story-source-panel
         [source]="store.selectedStorySource()"
+        [maximized]="store.sourcePanelMaximized()"
+        (toggleMaximize)="store.toggleSourcePanelMaximized()"
         (closePanel)="store.setShowSource(false)"
       />
     }

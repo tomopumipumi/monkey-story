@@ -1,0 +1,26 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.crumb-folder {
+  color: var(--muted);
+}
+
+.crumb-sep {
+  color: #484f58;
+}
+
+.crumb-story {
+  font-weight: 700;
+  color: var(--text);
+}

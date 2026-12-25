@@ -1,0 +1,70 @@
+:host {
+  display: block;
+  flex-shrink: 0;
+}
+
+.filmstrip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 8px;
+  border: 1px solid var(--border);
+  background: rgba(13, 17, 23, 0.72);
+  border-radius: 10px;
+}
+
+.strip-item {
+  flex: 0 0 auto;
+  width: 112px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px;
+  cursor: pointer;
+  text-align: center;
+  color: var(--muted);
+}
+
+.strip-item:hover {
+  border-color: var(--accent);
+}
+
+.strip-item.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+  color: var(--text);
+}
+
+.strip-item img {
+  width: 100%;
+  height: 64px;
+  object-fit: contain;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.strip-missing {
+  height: 64px;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-radius: 4px;
+}
+
+.strip-missing.is-skipped {
+  color: var(--muted);
+  background: var(--surface-hover);
+}
+
+.strip-item span {
+  display: block;
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

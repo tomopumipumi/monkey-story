@@ -1,0 +1,50 @@
+<!-- sidebar-tree-row.html -->
+@let current = row();
+@if (current.kind === 'folder') {
+  <button
+    type="button"
+    class="tree-row folder"
+    [style.padding-left.px]="8 + current.depth * 14"
+    [title]="current.path"
+    (click)="toggleFolder.emit(current.path)"
+  >
+    <span class="chevron" [class.open]="current.isOpen">&#9654;</span>
+    <span class="icon-folder">&#128193;</span>
+    <span class="tree-label">{{ current.name }}</span>
+    @if (current.errorCount > 0) {
+      <span
+        class="tree-error-badge"
+        [title]="i18n.t('sidebar.folderErrorCount', { count: current.errorCount })"
+      >
+        <span class="error-dot" aria-hidden="true"></span>
+        {{ current.errorCount }}
+      </span>
+    }
+    <span class="tree-count">{{ current.count }}</span>
+  </button>
+} @else {
+  <button
+    type="button"
+    class="tree-row"
+    [class.active]="isActive()"
+    [class.has-error]="current.errorCount > 0"
+    [style.padding-left.px]="24 + current.depth * 14"
+    (mouseenter)="onStoryEnter(current.story, current.errorCount, $event)"
+    (mouseleave)="storyHoverEnd.emit()"
+    (focus)="onStoryEnter(current.story, current.errorCount, $event)"
+    (blur)="storyHoverEnd.emit()"
+    (click)="selectStory.emit(current.story.id)"
+  >
+    <span class="icon-story" [class.is-error]="current.errorCount > 0">&#9670;</span>
+    <span class="tree-label">{{ current.story.label }}</span>
+    @if (current.errorCount > 0) {
+      <span
+        class="tree-error-badge"
+        [title]="i18n.t('sidebar.storyErrorCount', { count: current.errorCount })"
+      >
+        <span class="error-dot" aria-hidden="true"></span>
+        {{ current.errorCount }}
+      </span>
+    }
+  </button>
+}

@@ -93,13 +93,17 @@ const createMockReportData = (): CaptureReportData => ({
       status: 'ok',
       images: {
         'Components/TodoCard::Active High': createMockWatchSvg('venu3s', 'Active High', '#38bdf8'),
-        'Components/TodoCard::Completed': createMockWatchSvg('venu3s', 'Completed', '#22c55e'),
         'Components/TodoProgress::In Progress': createMockWatchSvg(
           'venu3s',
           'Progress 2/5',
           '#f59e0b',
         ),
-        'Screens/Home::Default': createMockWatchSvg('venu3s', 'Home', '#38bdf8'),
+      },
+      skipped: {
+        'Components/TodoCard::Completed': 'excluded by :excludeDevices',
+      },
+      errors: {
+        'Screens/Home::Default': 'Null Reference Error in HomeView.onUpdate',
       },
     },
     {

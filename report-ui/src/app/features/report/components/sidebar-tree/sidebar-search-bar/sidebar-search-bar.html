@@ -1,0 +1,33 @@
+<div class="search-wrap">
+  <input
+    class="search-input"
+    type="search"
+    [placeholder]="i18n.t('sidebar.searchPlaceholder')"
+    [value]="search()"
+    (input)="onSearchInput($event)"
+  />
+  @if (errorStoryCount() > 0 || errorsOnly()) {
+    <button
+      type="button"
+      class="filter-toggle-btn"
+      [class.active]="errorsOnly()"
+      [attr.aria-pressed]="errorsOnly()"
+      [title]="i18n.t('sidebar.errorsOnlyTitle')"
+      (click)="toggleErrorsOnly.emit()"
+    >
+      <span class="error-dot" aria-hidden="true"></span>
+      <span>{{ i18n.t('sidebar.errorsOnly', { count: errorStoryCount() }) }}</span>
+    </button>
+  }
+  <div class="tree-actions">
+    <span>{{ i18n.t('sidebar.storiesCount', { count: storyCount() }) }}</span>
+    <div>
+      <button class="link-btn" type="button" (click)="expandAll.emit()">
+        {{ i18n.t('sidebar.expandAll') }}
+      </button>
+      <button class="link-btn" type="button" (click)="collapseAll.emit()">
+        {{ i18n.t('sidebar.collapseAll') }}
+      </button>
+    </div>
+  </div>
+</div>

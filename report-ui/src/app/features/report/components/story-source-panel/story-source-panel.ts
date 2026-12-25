@@ -17,11 +17,17 @@ import type { ResolvedStorySource } from '../../report.store';
 @Component({
   selector: 'app-story-source-panel',
   imports: [EmptyState],
+  host: {
+    '[class.maximized]': 'maximized()',
+  },
   templateUrl: './story-source-panel.html',
   styleUrl: './story-source-panel.css',
 })
 export class StorySourcePanel {
   readonly source = input<ResolvedStorySource | undefined>(undefined);
+  readonly maximized = input<boolean>(false);
+
+  readonly toggleMaximize = output<void>();
   readonly closePanel = output<void>();
 
   protected readonly i18n = inject(I18nStore);

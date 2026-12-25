@@ -140,12 +140,12 @@ Place a `monkey-story.config.json` file in your project root to set story discov
 
 ## Commands
 
-| Command | Description |
-| --- | --- |
-| `monkey-story dev` | Start the simulator, watch for file changes, and rebuild/relaunch automatically |
-| `monkey-story capture` | Capture stories across multiple devices and output an HTML report |
-| `monkey-story build` | Build a `.prg` file for sideloading onto a watch |
-| `monkey-story generate` | Output generated files under `.monkey-story/` only |
+| Command                 | Description                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------- |
+| `monkey-story dev`      | Start the simulator, watch for file changes, and rebuild/relaunch automatically |
+| `monkey-story capture`  | Capture stories across multiple devices and output an HTML report               |
+| `monkey-story build`    | Build a `.prg` file for sideloading onto a watch                                |
+| `monkey-story generate` | Output generated files under `.monkey-story/` only                              |
 
 Run `npx monkey-story --help` to see all available options.
 

@@ -114,6 +114,14 @@ const resolveTargetDevices = (
 const printSummary = (data: CaptureReportData, htmlPath: string): void => {
 	const okCount = data.devices.filter((d) => d.status === "ok").length;
 	const failCount = data.devices.length - okCount;
+	const skippedCount = data.devices.reduce(
+		(sum, d) => sum + Object.keys(d.skipped ?? {}).length,
+		0,
+	);
+	const storyErrorCount = data.devices.reduce(
+		(sum, d) => sum + Object.keys(d.errors ?? {}).length,
+		0,
+	);
 
 	console.log("");
 	console.log("[monkey-story] Capture complete:");
@@ -121,6 +129,12 @@ const printSummary = (data: CaptureReportData, htmlPath: string): void => {
 	console.log(
 		`  Devices : ${okCount} ok / ${failCount} failed (total ${data.devices.length})`,
 	);
+	if (skippedCount > 0) {
+		console.log(`  Skipped : ${skippedCount}`);
+	}
+	if (storyErrorCount > 0) {
+		console.log(`  Errors  : ${storyErrorCount}`);
+	}
 	console.log(`  Report  : ${htmlPath}`);
 };
 
