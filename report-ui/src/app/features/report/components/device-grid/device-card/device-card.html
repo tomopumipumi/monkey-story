@@ -1,0 +1,24 @@
+@let current = outcome();
+<button
+  type="button"
+  class="device-card"
+  [class.is-skipped]="current.kind === 'skipped'"
+  (click)="selectDevice.emit(device().deviceId)"
+>
+  <div class="card-head">
+    <span class="device-name">{{ device().deviceId }}</span>
+    <app-story-outcome-badge [outcome]="current" />
+  </div>
+
+  <div class="card-body">
+    @if (current.kind === 'captured') {
+      <img
+        [src]="current.imageSrc"
+        [alt]="device().deviceId + ' - ' + story().label"
+        loading="lazy"
+      />
+    } @else {
+      <app-story-outcome-fallback [outcome]="current" />
+    }
+  </div>
+</button>

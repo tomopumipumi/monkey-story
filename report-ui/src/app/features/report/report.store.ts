@@ -12,6 +12,7 @@ import {
   flattenTreeRows,
 } from './data/folder-tree.data';
 import { loadReportData } from './data/load-report.data';
+import { countStoryErrors } from './data/story-outcome.data';
 
 export type ViewMode = 'all' | 'single';
 export type StageBgMode = 'dark' | 'checker' | 'light';
@@ -27,7 +28,70 @@ export interface ResolvedStorySource {
   readonly endLine?: number;
 }
 
+export const COMPACT_VIEWPORT_QUERY = '(max-width: 768px)';
+const SIDEBAR_OPEN_STORAGE_KEY = 'monkey-story.report.sidebarOpen';
+
+const readInitialCompactViewport = (): boolean => {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  return window.matchMedia(COMPACT_VIEWPORT_QUERY).matches;
+};
+
+const readSavedSidebarOpen = (): boolean => {
+  try {
+    const raw = window.localStorage.getItem(SIDEBAR_OPEN_STORAGE_KEY);
+    if (raw === 'false') return false;
+    if (raw === 'true') return true;
+    return true;
+  } catch {
+    return true;
+  }
+};
+
+const saveSidebarOpen = (open: boolean): void => {
+  try {
+    window.localStorage.setItem(SIDEBAR_OPEN_STORAGE_KEY, String(open));
+  } catch {
+    // Ignore if storage is prohibited (e.g., file:// or private mode).
+  }
+};
+
 const SIDEBAR_WIDTH_STORAGE_KEY = 'monkey-story.report.sidebarWidth';
+
+export const SOURCE_PANEL_DEFAULT_HEIGHT = 320;
+export const SOURCE_PANEL_MIN_HEIGHT = 160;
+const SOURCE_PANEL_TOP_RESERVE = 140;
+const SOURCE_PANEL_HEIGHT_STORAGE_KEY = 'monkey-story.report.sourcePanelHeight';
+
+export const getMaxSourcePanelHeight = (): number => {
+  if (typeof window === 'undefined') return 640;
+  return Math.max(SOURCE_PANEL_MIN_HEIGHT, window.innerHeight - SOURCE_PANEL_TOP_RESERVE);
+};
+
+const clampSourcePanelHeight = (px: number): number => {
+  const max = getMaxSourcePanelHeight();
+  return Math.round(Math.min(max, Math.max(SOURCE_PANEL_MIN_HEIGHT, px)));
+};
+
+const readSavedSourcePanelHeight = (): number => {
+  try {
+    const raw = window.localStorage.getItem(SOURCE_PANEL_HEIGHT_STORAGE_KEY);
+    if (!raw) return clampSourcePanelHeight(SOURCE_PANEL_DEFAULT_HEIGHT);
+    const parsed = Number(raw);
+    return Number.isFinite(parsed)
+      ? clampSourcePanelHeight(parsed)
+      : clampSourcePanelHeight(SOURCE_PANEL_DEFAULT_HEIGHT);
+  } catch {
+    return clampSourcePanelHeight(SOURCE_PANEL_DEFAULT_HEIGHT);
+  }
+};
+
+const saveSourcePanelHeight = (px: number): void => {
+  try {
+    window.localStorage.setItem(SOURCE_PANEL_HEIGHT_STORAGE_KEY, String(px));
+  } catch {
+    // Ignore if storage is prohibited (e.g., file:// or private mode).
+  }
+};
 
 const clampSidebarWidth = (px: number): number => {
   const viewportCap =
@@ -63,12 +127,18 @@ export interface ReportState {
   readonly viewMode: ViewMode;
   readonly selectedDeviceId: string | null;
   readonly search: string;
+  readonly errorsOnly: boolean;
   readonly collapsedFolders: ReadonlySet<string>;
   readonly actualSize: boolean;
   readonly bgMode: StageBgMode;
   readonly cardMinWidth: number;
   readonly sidebarWidth: number;
+  readonly sidebarOpen: boolean;
+  readonly mobileSidebarOpen: boolean;
+  readonly isCompactViewport: boolean;
   readonly showSource: boolean;
+  readonly sourcePanelHeight: number;
+  readonly sourcePanelMaximized: boolean;
 }
 
 const createInitialState = (data: CaptureReportData = loadReportData()): ReportState => ({
@@ -77,12 +147,18 @@ const createInitialState = (data: CaptureReportData = loadReportData()): ReportS
   viewMode: 'all',
   selectedDeviceId: data.devices[0]?.deviceId ?? null,
   search: '',
+  errorsOnly: false,
   collapsedFolders: new Set(),
   actualSize: false,
   bgMode: 'dark',
   cardMinWidth: 250,
   sidebarWidth: readSavedSidebarWidth(),
+  sidebarOpen: readSavedSidebarOpen(),
+  mobileSidebarOpen: false,
+  isCompactViewport: readInitialCompactViewport(),
   showSource: false,
+  sourcePanelHeight: readSavedSourcePanelHeight(),
+  sourcePanelMaximized: false,
 });
 
 const toggleSetItem = <T>(set: ReadonlySet<T>, item: T): ReadonlySet<T> => {
@@ -116,12 +192,24 @@ export const ReportStore = signalStore(
     const devices = computed(() => store.data().devices);
     const allStories = computed(() => store.data().stories);
 
-    const filteredStories = computed(() => filterStories(allStories(), store.search()));
+    const storyErrorCounts = computed(() => countStoryErrors(devices()));
+
+    const totalErrorStoryCount = computed(
+      () => allStories().filter((s) => (storyErrorCounts().get(s.id) ?? 0) > 0).length,
+    );
+
+    const filteredStories = computed(() => {
+      const byQuery = filterStories(allStories(), store.search());
+      if (!store.errorsOnly()) return byQuery;
+      const errorCounts = storyErrorCounts();
+      return byQuery.filter((s) => (errorCounts.get(s.id) ?? 0) > 0);
+    });
 
     const treeRows = computed(() => {
-      const tree = buildFolderTree(filteredStories());
-      const forceOpen = store.search().trim().length > 0;
-      return flattenTreeRows(tree, store.collapsedFolders(), forceOpen);
+      const errorCounts = storyErrorCounts();
+      const tree = buildFolderTree(filteredStories(), errorCounts);
+      const forceOpen = store.search().trim().length > 0 || store.errorsOnly();
+      return flattenTreeRows(tree, store.collapsedFolders(), forceOpen, errorCounts);
     });
 
     const selectedStory = computed<CapturedStoryItem | undefined>(() => {
@@ -156,22 +244,59 @@ export const ReportStore = signalStore(
       };
     });
 
+    const isSidebarVisible = computed(() =>
+      store.isCompactViewport() ? store.mobileSidebarOpen() : store.sidebarOpen(),
+    );
+
+    const effectiveSidebarWidth = computed(() =>
+      !store.isCompactViewport() && store.sidebarOpen() ? store.sidebarWidth() : 0,
+    );
+
     return {
       projectName,
       devices,
       allStories,
+      totalErrorStoryCount,
       filteredStories,
       treeRows,
       selectedStory,
       selectedDevice,
       hasSources,
       selectedStorySource,
+      isSidebarVisible,
+      effectiveSidebarWidth,
     };
   }),
 
   withMethods((store) => ({
     selectStory(storyId: string): void {
-      patchState(store, { selectedStoryId: storyId });
+      patchState(store, {
+        selectedStoryId: storyId,
+        ...(store.isCompactViewport() ? { mobileSidebarOpen: false } : {}),
+      });
+    },
+
+    setCompactViewport(compact: boolean): void {
+      patchState(store, {
+        isCompactViewport: compact,
+        ...(compact ? {} : { mobileSidebarOpen: false }),
+      });
+    },
+
+    toggleSidebar(): void {
+      if (store.isCompactViewport()) {
+        patchState(store, (state) => ({ mobileSidebarOpen: !state.mobileSidebarOpen }));
+        return;
+      }
+      const next = !store.sidebarOpen();
+      patchState(store, { sidebarOpen: next });
+      saveSidebarOpen(next);
+    },
+
+    closeMobileSidebar(): void {
+      if (store.mobileSidebarOpen()) {
+        patchState(store, { mobileSidebarOpen: false });
+      }
     },
 
     selectDevice(deviceId: string): void {
@@ -250,11 +375,48 @@ export const ReportStore = signalStore(
     },
 
     toggleSource(): void {
-      patchState(store, (state) => ({ showSource: !state.showSource }));
+      patchState(store, (state) => ({
+        showSource: !state.showSource,
+        sourcePanelMaximized: state.showSource ? false : state.sourcePanelMaximized,
+      }));
     },
 
     setShowSource(open: boolean): void {
-      patchState(store, { showSource: open });
+      patchState(store, {
+        showSource: open,
+        ...(open ? {} : { sourcePanelMaximized: false }),
+      });
+    },
+
+    setSourcePanelHeight(px: number): void {
+      const clamped = clampSourcePanelHeight(px);
+      patchState(store, { sourcePanelHeight: clamped });
+      saveSourcePanelHeight(clamped);
+    },
+
+    resetSourcePanelHeight(): void {
+      const clamped = clampSourcePanelHeight(SOURCE_PANEL_DEFAULT_HEIGHT);
+      patchState(store, { sourcePanelHeight: clamped, sourcePanelMaximized: false });
+      saveSourcePanelHeight(clamped);
+    },
+
+    toggleSourcePanelMaximized(): void {
+      patchState(store, (state) => ({
+        sourcePanelMaximized: !state.sourcePanelMaximized,
+      }));
+    },
+
+    toggleErrorsOnly(): void {
+      const next = !store.errorsOnly();
+      patchState(store, { errorsOnly: next });
+
+      if (next) {
+        const visible = store.filteredStories();
+        const currentId = store.selectedStoryId();
+        if (visible.length > 0 && !visible.some((s) => s.id === currentId)) {
+          patchState(store, { selectedStoryId: visible[0]?.id ?? null });
+        }
+      }
     },
   })),
 );

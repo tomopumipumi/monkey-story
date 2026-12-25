@@ -250,6 +250,7 @@ class StoryCaptureHostView extends WatchUi.View {
     function onUpdate(dc as Graphics.Dc) as Void {
         StoryHostRender.renderBackground(dc, StoryHostMode.DARK);
 
+        var hasError = false;
         var story = _activeStory;
         if (story != null && !story.isViewStory()) {
             try {
@@ -272,6 +273,7 @@ class StoryCaptureHostView extends WatchUi.View {
                     }
                 }
             } catch (ex) {
+                hasError = true;
                 if (_index >= 0 && _index < _entries.size()) {
                     logStoryError(_entries[_index], ex);
                 }
@@ -280,10 +282,14 @@ class StoryCaptureHostView extends WatchUi.View {
 
         if (_waitingReady) {
             _waitingReady = false;
-            var settleMs = story != null
-                ? getEffectiveSettleMs(story)
-                : StoryCaptureConfig.SETTLE_MS;
-            scheduleTimer(method(:onEmitReadyTick), settleMs);
+            if (hasError) {
+                scheduleTimer(method(:onAdvanceTick), 80);
+            } else {
+                var settleMs = story != null
+                    ? getEffectiveSettleMs(story)
+                    : StoryCaptureConfig.SETTLE_MS;
+                scheduleTimer(method(:onEmitReadyTick), settleMs);
+            }
         }
     }
 

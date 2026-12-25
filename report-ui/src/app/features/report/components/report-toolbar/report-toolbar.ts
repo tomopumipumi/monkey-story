@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, output } from '@angular/core';
-import { I18nStore, type Locale } from '../../../../shared/i18n/i18n.store';
+import { I18nStore } from '../../../../shared/i18n/i18n.store';
 import type {
   CaptureDeviceResult,
   CapturedStoryItem,
@@ -9,10 +9,20 @@ import {
   type SegmentedOption,
 } from '../../../../shared/ui/segmented-control/segmented-control';
 import type { StageBgMode, ViewMode } from '../../report.store';
+import { GridSizeSlider } from './grid-size-slider/grid-size-slider';
+import { SingleDeviceControls } from './single-device-controls/single-device-controls';
+import { StoryBreadcrumb } from './story-breadcrumb/story-breadcrumb';
+import { ToolbarPreferences } from './toolbar-preferences/toolbar-preferences';
 
 @Component({
   selector: 'app-report-toolbar',
-  imports: [SegmentedControl],
+  imports: [
+    SegmentedControl,
+    StoryBreadcrumb,
+    SingleDeviceControls,
+    GridSizeSlider,
+    ToolbarPreferences,
+  ],
   templateUrl: './report-toolbar.html',
   styleUrl: './report-toolbar.css',
 })
@@ -24,6 +34,9 @@ export class ReportToolbar {
   readonly actualSize = input.required<boolean>();
   readonly cardMinWidth = input.required<number>();
   readonly bgMode = input.required<StageBgMode>();
+  readonly hasSources = input<boolean>(false);
+  readonly showSource = input<boolean>(false);
+  readonly sidebarOpen = input<boolean>(true);
 
   readonly viewModeChange = output<ViewMode>();
   readonly deviceSelect = output<string>();
@@ -32,10 +45,8 @@ export class ReportToolbar {
   readonly toggleActualSize = output<void>();
   readonly cardMinWidthChange = output<number>();
   readonly bgModeChange = output<StageBgMode>();
-
-  readonly hasSources = input<boolean>(false);
-  readonly showSource = input<boolean>(false);
   readonly toggleSource = output<void>();
+  readonly toggleSidebar = output<void>();
 
   protected readonly i18n = inject(I18nStore);
 
@@ -43,29 +54,4 @@ export class ReportToolbar {
     { value: 'all', label: this.i18n.t('toolbar.modeAll') },
     { value: 'single', label: this.i18n.t('toolbar.modeSingle') },
   ]);
-
-  protected readonly folderSegments = computed(() => {
-    const folderPath = this.story()?.folderPath ?? '';
-    return folderPath ? folderPath.split('/').filter(Boolean) : [];
-  });
-
-  protected onDeviceSelect(event: Event): void {
-    const target = event.target as HTMLSelectElement;
-    this.deviceSelect.emit(target.value);
-  }
-
-  protected onCardSizeInput(event: Event): void {
-    const target = event.target as HTMLInputElement;
-    this.cardMinWidthChange.emit(Number(target.value));
-  }
-
-  protected onBgSelect(event: Event): void {
-    const target = event.target as HTMLSelectElement;
-    this.bgModeChange.emit(target.value as StageBgMode);
-  }
-
-  protected onLocaleSelect(event: Event): void {
-    const target = event.target as HTMLSelectElement;
-    this.i18n.setLocale(target.value as Locale);
-  }
 }

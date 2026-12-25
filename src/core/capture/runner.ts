@@ -154,7 +154,7 @@ export const runAllDeviceCaptures = async (
 				`[monkey-story] Capturing stories on ${deviceId}...`,
 			);
 			try {
-				const images = await captureSingleDevice(
+				const { images, skipped, errors } = await captureSingleDevice(
 					sdkBin,
 					deviceId,
 					prgPath,
@@ -162,7 +162,13 @@ export const runAllDeviceCaptures = async (
 					options,
 					storyMap,
 				);
-				results.push({ deviceId, status: "ok", images });
+				results.push({
+					deviceId,
+					status: "ok",
+					images,
+					...(Object.keys(skipped).length > 0 ? { skipped } : {}),
+					...(Object.keys(errors).length > 0 ? { errors } : {}),
+				});
 			} catch (err) {
 				const message = err instanceof Error ? err.message : String(err);
 				options.onProgress?.(

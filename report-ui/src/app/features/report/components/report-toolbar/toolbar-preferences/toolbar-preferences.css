@@ -1,0 +1,19 @@
+.preferences {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.select {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.select:hover {
+  border-color: var(--accent);
+}

@@ -24,6 +24,16 @@
       }
       <button
         type="button"
+        class="source-btn"
+        [class.active]="maximized()"
+        [attr.aria-pressed]="maximized()"
+        [title]="maximized() ? i18n.t('source.restore') : i18n.t('source.maximize')"
+        (click)="toggleMaximize.emit()"
+      >
+        {{ maximized() ? i18n.t('source.restore') : i18n.t('source.maximize') }}
+      </button>
+      <button
+        type="button"
         class="source-btn close-btn"
         [attr.aria-label]="i18n.t('source.close')"
         [title]="i18n.t('source.close')"

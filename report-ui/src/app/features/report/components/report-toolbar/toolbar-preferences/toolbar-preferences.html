@@ -1,0 +1,25 @@
+<div class="preferences">
+  <select
+    class="select"
+    aria-label="Canvas background"
+    [value]="bgMode()"
+    (change)="onBgSelect($event)"
+  >
+    <option value="dark">{{ i18n.t('toolbar.bgDark') }}</option>
+    <option value="checker">{{ i18n.t('toolbar.bgChecker') }}</option>
+    <option value="light">{{ i18n.t('toolbar.bgLight') }}</option>
+  </select>
+
+  <select
+    class="select"
+    aria-label="Language"
+    [value]="i18n.locale()"
+    (change)="onLocaleSelect($event)"
+  >
+    @for (lang of i18n.locales; track lang.code) {
+      <option [value]="lang.code" [selected]="lang.code === i18n.locale()">
+        {{ lang.label }}
+      </option>
+    }
+  </select>
+</div>

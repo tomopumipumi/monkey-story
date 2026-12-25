@@ -3,6 +3,8 @@
   display: grid;
   grid-template-columns: var(--sidebar-width, 290px) 1fr;
   height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
 }
 
 .shell.resizing {
@@ -10,36 +12,56 @@
   cursor: col-resize;
 }
 
-.resizer {
-  position: absolute;
+.shell.resizing-vertical {
+  user-select: none;
+  cursor: row-resize;
+}
+
+.sidebar-pane {
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.shell.sidebar-collapsed .sidebar-pane {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.shell.compact {
+  grid-template-columns: 1fr;
+}
+
+.shell.compact .sidebar-pane {
+  position: fixed;
   top: 0;
   bottom: 0;
-  left: calc(var(--sidebar-width, 290px) - 4px);
-  width: 8px;
-  cursor: col-resize;
-  z-index: 20;
-  touch-action: none;
+  left: 0;
+  width: min(85vw, 320px);
+  z-index: 40;
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition:
+    transform 0.2s ease,
+    visibility 0.2s ease;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
 }
 
-.resizer::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 3px;
-  width: 2px;
-  background: transparent;
-  transition: background-color 0.14s ease;
+.shell.compact.drawer-open .sidebar-pane {
+  transform: translateX(0);
+  visibility: visible;
 }
 
-.resizer:hover::after,
-.resizer:focus-visible::after,
-.shell.resizing .resizer::after {
-  background: var(--accent);
-}
-
-.resizer:focus-visible {
-  outline: none;
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  border: none;
+  padding: 0;
+  margin: 0;
+  background: rgba(0, 0, 0, 0.55);
+  cursor: pointer;
 }
 
 .main {
@@ -49,15 +71,15 @@
   min-height: 0;
 }
 
-.shell.source-open {
-  --source-panel-height: 36vh;
-}
-
 .stage {
   flex: 1;
   min-height: 0;
   overflow: auto;
   padding: 20px;
+}
+
+.stage.hidden {
+  display: none;
 }
 
 .stage.bg-dark {
@@ -82,4 +104,10 @@
     0 10px,
     10px -10px,
     -10px 0;
+}
+
+@media (max-width: 768px) {
+  .stage {
+    padding: 12px;
+  }
 }

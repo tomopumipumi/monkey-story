@@ -1,0 +1,12 @@
+.slider-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.slider-wrap input {
+  width: 88px;
+  accent-color: var(--accent);
+}

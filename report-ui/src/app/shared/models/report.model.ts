@@ -19,6 +19,8 @@ export interface CaptureDeviceResult {
   readonly status: DeviceCaptureStatus;
   readonly error?: string;
   readonly images: Readonly<Record<string, string>>;
+  readonly skipped?: Readonly<Record<string, string>>;
+  readonly errors?: Readonly<Record<string, string>>;
 }
 
 export interface CaptureReportData {

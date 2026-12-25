@@ -3,10 +3,23 @@
   width: 100%;
   padding: 10px 12px;
   border-radius: 8px;
+  text-align: left;
+}
+
+.error-box.danger {
   border: 1px solid rgba(248, 113, 113, 0.3);
   background: rgba(248, 113, 113, 0.08);
   color: var(--danger);
-  text-align: left;
+}
+
+.error-box.neutral {
+  border: 1px solid var(--border);
+  background: var(--surface-hover);
+  color: var(--muted);
+}
+
+.error-box.neutral .title {
+  color: var(--text);
 }
 
 .title {

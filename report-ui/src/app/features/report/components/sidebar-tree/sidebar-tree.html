@@ -4,74 +4,51 @@
       <span class="brand-dot"></span>
       <span>{{ projectName() }}</span>
     </div>
-    <span class="brand-meta">
-      {{ i18n.t('sidebar.devicesCount', { count: deviceCount() }) }}
-    </span>
-  </div>
-
-  <div class="search-wrap">
-    <input
-      class="search-input"
-      type="search"
-      [placeholder]="i18n.t('sidebar.searchPlaceholder')"
-      [value]="search()"
-      (input)="onSearchInput($event)"
-    />
-    <div class="tree-actions">
-      <span>{{ i18n.t('sidebar.storiesCount', { count: storyCount() }) }}</span>
-      <div>
-        <button class="link-btn" type="button" (click)="expandAll.emit()">
-          {{ i18n.t('sidebar.expandAll') }}
+    <div class="brand-right">
+      <span class="brand-meta">
+        {{ i18n.t('sidebar.devicesCount', { count: deviceCount() }) }}
+      </span>
+      @if (showCloseButton()) {
+        <button
+          type="button"
+          class="close-drawer-btn"
+          [attr.aria-label]="i18n.t('sidebar.close')"
+          [title]="i18n.t('sidebar.close')"
+          (click)="closeSidebar.emit()"
+        >
+          ×
         </button>
-        <button class="link-btn" type="button" (click)="collapseAll.emit()">
-          {{ i18n.t('sidebar.collapseAll') }}
-        </button>
-      </div>
+      }
     </div>
   </div>
 
+  <app-sidebar-search-bar
+    [search]="search()"
+    [storyCount]="storyCount()"
+    [errorStoryCount]="errorStoryCount()"
+    [errorsOnly]="errorsOnly()"
+    (searchChange)="searchChange.emit($event)"
+    (toggleErrorsOnly)="toggleErrorsOnly.emit()"
+    (expandAll)="expandAll.emit()"
+    (collapseAll)="collapseAll.emit()"
+  />
+
   <nav class="tree" aria-label="Story tree" (scroll)="hideStoryTooltip()">
     @for (row of rows(); track row.key) {
-      @if (row.kind === 'folder') {
-        <button
-          type="button"
-          class="tree-row folder"
-          [style.padding-left.px]="8 + row.depth * 14"
-          [title]="row.path"
-          (click)="toggleFolder.emit(row.path)"
-        >
-          <span class="chevron" [class.open]="row.isOpen">&#9654;</span>
-          <span class="icon-folder">&#128193;</span>
-          <span class="tree-label">{{ row.name }}</span>
-          <span class="tree-count">{{ row.count }}</span>
-        </button>
-      } @else {
-        <button
-          type="button"
-          class="tree-row"
-          [class.active]="row.story.id === selectedStoryId()"
-          [style.padding-left.px]="24 + row.depth * 14"
-          (mouseenter)="showStoryTooltip(row.story, $event)"
-          (mouseleave)="hideStoryTooltip()"
-          (focus)="showStoryTooltip(row.story, $event)"
-          (blur)="hideStoryTooltip()"
-          (click)="selectStory.emit(row.story.id)"
-        >
-          <span class="icon-story">&#9670;</span>
-          <span class="tree-label">{{ row.story.label }}</span>
-        </button>
-      }
+      <app-sidebar-tree-row
+        [row]="row"
+        [isActive]="row.kind === 'story' && row.story.id === selectedStoryId()"
+        (toggleFolder)="toggleFolder.emit($event)"
+        (selectStory)="selectStory.emit($event)"
+        (storyHover)="showStoryTooltip($event)"
+        (storyHoverEnd)="hideStoryTooltip()"
+      />
     } @empty {
       <app-empty-state [message]="i18n.t('sidebar.empty')" />
     }
   </nav>
 
   @if (tooltip(); as tip) {
-    <div class="story-tooltip" role="tooltip" [style.top.px]="tip.top" [style.left.px]="tip.left">
-      <div class="story-tooltip-title">{{ tip.label }}</div>
-      @if (tip.folderPath) {
-        <div class="story-tooltip-path">{{ tip.folderPath }}</div>
-      }
-    </div>
+    <app-story-tooltip [tooltip]="tip" />
   }
 </aside>

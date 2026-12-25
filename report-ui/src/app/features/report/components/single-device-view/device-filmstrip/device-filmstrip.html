@@ -1,0 +1,29 @@
+<div class="filmstrip" role="listbox" aria-label="Devices">
+  @for (item of devices(); track item.deviceId) {
+    @let outcome = getOutcome(item);
+    <button
+      type="button"
+      class="strip-item"
+      [class.active]="item.deviceId === selectedDeviceId()"
+      (click)="selectDevice.emit(item.deviceId)"
+    >
+      @switch (outcome.kind) {
+        @case ('captured') {
+          <img [src]="outcome.imageSrc" [alt]="item.deviceId" />
+        }
+        @case ('skipped') {
+          <div class="strip-missing is-skipped" [title]="outcome.reason">
+            {{ i18n.t('stage.stripSkipped') }}
+          </div>
+        }
+        @case ('missing') {
+          <div class="strip-missing is-skipped">&mdash;</div>
+        }
+        @default {
+          <div class="strip-missing">{{ i18n.t('stage.stripError') }}</div>
+        }
+      }
+      <span>{{ item.deviceId }}</span>
+    </button>
+  }
+</div>

@@ -1,0 +1,36 @@
+<div class="single-controls">
+  <button
+    class="btn"
+    type="button"
+    [title]="i18n.t('toolbar.prevDevice')"
+    (click)="prevDevice.emit()"
+  >
+    &larr;
+  </button>
+
+  <select
+    class="select"
+    aria-label="Select device"
+    [value]="selectedDeviceId() ?? ''"
+    (change)="onDeviceSelect($event)"
+  >
+    @for (dev of devices(); track dev.deviceId) {
+      <option [value]="dev.deviceId" [selected]="dev.deviceId === selectedDeviceId()">
+        {{ getDeviceOptionLabel(dev) }}
+      </option>
+    }
+  </select>
+
+  <button
+    class="btn"
+    type="button"
+    [title]="i18n.t('toolbar.nextDevice')"
+    (click)="nextDevice.emit()"
+  >
+    &rarr;
+  </button>
+
+  <button class="btn" type="button" (click)="toggleActualSize.emit()">
+    {{ actualSize() ? i18n.t('toolbar.scaleActual') : i18n.t('toolbar.scaleFit') }}
+  </button>
+</div>

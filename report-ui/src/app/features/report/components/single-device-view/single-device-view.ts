@@ -1,15 +1,18 @@
+// single-device-view.ts
 import { Component, computed, inject, input, output } from '@angular/core';
 import { I18nStore } from '../../../../shared/i18n/i18n.store';
 import type {
   CaptureDeviceResult,
   CapturedStoryItem,
 } from '../../../../shared/models/report.model';
-import { ErrorBox } from '../../../../shared/ui/error-box/error-box';
-import { StatusBadge } from '../../../../shared/ui/status-badge/status-badge';
+import { resolveStoryOutcome } from '../../data/story-outcome.data';
+import { StoryOutcomeBadge } from '../story-outcome/story-outcome-badge';
+import { StoryOutcomeFallback } from '../story-outcome/story-outcome-fallback';
+import { DeviceFilmstrip } from './device-filmstrip/device-filmstrip';
 
 @Component({
   selector: 'app-single-device-view',
-  imports: [StatusBadge, ErrorBox],
+  imports: [StoryOutcomeBadge, StoryOutcomeFallback, DeviceFilmstrip],
   templateUrl: './single-device-view.html',
   styleUrl: './single-device-view.css',
 })
@@ -24,7 +27,14 @@ export class SingleDeviceView {
 
   protected readonly i18n = inject(I18nStore);
 
+  protected readonly outcome = computed(() => {
+    const current = this.device();
+    return current ? resolveStoryOutcome(current, this.story().id) : undefined;
+  });
+
   protected readonly scaleLabel = computed(() =>
-    this.actualSize() ? 'Scale: 1:1 (Actual)' : 'Scale: Fit',
+    this.actualSize()
+      ? this.i18n.t('stage.scaleActualCaption')
+      : this.i18n.t('stage.scaleFitCaption'),
   );
 }

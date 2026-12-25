@@ -1,11 +1,17 @@
 :host {
   display: block;
-  height: var(--source-panel-height, 36vh);
-  min-height: 200px;
-  max-height: 55vh;
+  height: var(--source-panel-height, 320px);
+  min-height: 160px;
   flex-shrink: 0;
   border-top: 1px solid var(--border);
   background: var(--bg);
+}
+
+:host(.maximized) {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  border-top: none;
 }
 
 .source-panel {
@@ -72,6 +78,13 @@
 
 .source-btn:hover {
   border-color: var(--accent);
+}
+
+.source-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .close-btn {

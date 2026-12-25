@@ -13,9 +13,9 @@ Garmin Connect IQ（Monkey C）向けの UI コンポーネント確認・自動
 
 ## できること
 
-| コマンド | 概要 |
-| --- | --- |
-| `monkey-story dev` | シミュレーターを起動し、ファイル変更を監視して自動ビルド・再起動 |
-| `monkey-story capture` | 複数デバイスで全 Story を自動撮影し、比較用の HTML レポートを生成 |
-| `monkey-story build` | 実機サイドロード用の `.prg` をビルド |
-| `monkey-story generate` | `.monkey-story/` 配下の自動生成ファイルのみ出力 |
+| コマンド                | 概要                                                              |
+| ----------------------- | ----------------------------------------------------------------- |
+| `monkey-story dev`      | シミュレーターを起動し、ファイル変更を監視して自動ビルド・再起動  |
+| `monkey-story capture`  | 複数デバイスで全 Story を自動撮影し、比較用の HTML レポートを生成 |
+| `monkey-story build`    | 実機サイドロード用の `.prg` をビルド                              |
+| `monkey-story generate` | `.monkey-story/` 配下の自動生成ファイルのみ出力                   |
