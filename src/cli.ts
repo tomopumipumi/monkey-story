@@ -37,7 +37,12 @@ type BooleanFlagKey =
 	"noStartSimulator" | "open" | "serve" | "headless" | "noSource";
 type CommandHandler = (args: ParsedArgs) => Promise<unknown>;
 
-const VERSION = "monkey-story v0.2.0";
+declare const __MONKEY_STORY_VERSION__: string | undefined;
+
+const VERSION =
+	typeof __MONKEY_STORY_VERSION__ === "string"
+		? __MONKEY_STORY_VERSION__
+		: "0.0.0-dev";
 
 const HELP_TEXT = `monkey-story - Story for Garmin Connect IQ (Monkey C)
 
