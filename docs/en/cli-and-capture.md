@@ -57,24 +57,24 @@ npx monkey-story capture [options]
 
 #### Options
 
-| Option                 | Description                                                                                             |
-| ---------------------- | ------------------------------------------------------------------------------------------------------- |
-| `--devices <ids>`      | Comma-separated device IDs to capture (repeatable)                                                      |
-| `-d, --device <id>`    | Add a single target device ID                                                                           |
-| `-y, --key <path>`     | Path to Garmin developer key                                                                            |
-| `-o, --out <dir>`      | Output directory for the report                                                                         |
-| `--delay <ms>`         | Wait time after `ready` before advancing (default: `900`)                                               |
-| `--settle <ms>`        | Wait time after render before emitting `ready` (default: `250`)                                         |
-| `--timeout <ms>`       | Max total wait time per device (defaults to stall detection)                                            |
-| `--sdk <dir>`          | Override Connect IQ SDK `bin` directory                                                                 |
-| `--capture-cmd <cmd>`  | Custom screenshot command (`{output}` expands to PNG path; `MONKEY_STORY_OUT` is also set)              |
-| `--no-start-simulator` | Do not stop, launch, or close the simulator automatically (use a manually managed simulator instance)   |
-| `--serve`              | Serve the generated report over a local HTTP server                                                     |
-| `-p, --port <port>`    | Port for `--serve` (implies `--serve`; defaults to `4173` and falls back to a random port if omitted)   |
-| `--open`               | Open the generated report in your browser                                                               |
-| `--display <mode>`     | Linux display mode: `auto`, `gui`, or `xvfb` (default: `auto`)                                          |
-| `--headless`           | Shorthand for `--display xvfb` (Linux headless capture)                                                 |
-| `--no-source`          | Omit `.stories.mc` source code from the HTML report                                                     |
+| Option                 | Description                                                                                           |
+| ---------------------- | ----------------------------------------------------------------------------------------------------- |
+| `--devices <ids>`      | Comma-separated device IDs to capture (repeatable)                                                    |
+| `-d, --device <id>`    | Add a single target device ID                                                                         |
+| `-y, --key <path>`     | Path to Garmin developer key                                                                          |
+| `-o, --out <dir>`      | Output directory for the report                                                                       |
+| `--delay <ms>`         | Wait time after `ready` before advancing (default: `900`)                                             |
+| `--settle <ms>`        | Wait time after render before emitting `ready` (default: `250`)                                       |
+| `--timeout <ms>`       | Max total wait time per device (defaults to stall detection)                                          |
+| `--sdk <dir>`          | Override Connect IQ SDK `bin` directory                                                               |
+| `--capture-cmd <cmd>`  | Custom screenshot command (`{output}` expands to PNG path; `MONKEY_STORY_OUT` is also set)            |
+| `--no-start-simulator` | Do not stop, launch, or close the simulator automatically (use a manually managed simulator instance) |
+| `--serve`              | Serve the generated report over a local HTTP server                                                   |
+| `-p, --port <port>`    | Port for `--serve` (implies `--serve`; defaults to `4173` and falls back to a random port if omitted) |
+| `--open`               | Open the generated report in your browser                                                             |
+| `--display <mode>`     | Linux display mode: `auto`, `gui`, or `xvfb` (default: `auto`)                                        |
+| `--headless`           | Shorthand for `--display xvfb` (Linux headless capture)                                               |
+| `--no-source`          | Omit `.stories.mc` source code from the HTML report                                                   |
 
 #### Simulator Lifecycle & Exit Code
 

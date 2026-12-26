@@ -52,18 +52,18 @@ Story ファイルは `*.stories.mc` という名前で作成し、`(:story)` �
 
 ## Story で使えるキー一覧
 
-| キー                              | 型                       | 説明                                                                 |
-| --------------------------------- | ------------------------ | -------------------------------------------------------------------- |
+| キー                              | 型                       | 説明                                                                   |
+| --------------------------------- | ------------------------ | ---------------------------------------------------------------------- |
 | `:name`                           | `String`                 | 表示名（省略時は `"Story 0"` のように連番）。日本語や `°` なども使用可 |
-| `:render` / `:drawable` / `:view` | `Method`                 | 描画または View 生成メソッド（1 つのみ指定）                         |
-| `:props`                          | 任意                     | メソッドに渡す引数。キーがある場合のみ引数付きで呼び出されます       |
-| `:setup`                          | `Method`                 | Story 表示・生成の直前に実行（`fn()`）                               |
-| `:teardown`                       | `Method`                 | 別 Story への切替時や画面を閉じた際に実行（`fn()`）                  |
-| `:animate`                        | `Number` / `Boolean`     | `dev` での定期再描画間隔（ms、下限 `50`）。`true` の場合は `100ms`   |
-| `:beforeRender`                   | `Method` / `null`        | `getMeta()` の `:beforeRender` を上書き・無効化                      |
-| `:devices`                        | `Array<String>` / `null` | `getMeta()` の `:devices` を上書き・解除                             |
-| `:excludeDevices`                 | `Array<String>` / `null` | `getMeta()` の `:excludeDevices` を上書き・解除                      |
-| `:capture`                        | `Dictionary` / `null`    | `getMeta()` の `:capture` をキー単位で上書き・リセット               |
+| `:render` / `:drawable` / `:view` | `Method`                 | 描画または View 生成メソッド（1 つのみ指定）                           |
+| `:props`                          | 任意                     | メソッドに渡す引数。キーがある場合のみ引数付きで呼び出されます         |
+| `:setup`                          | `Method`                 | Story 表示・生成の直前に実行（`fn()`）                                 |
+| `:teardown`                       | `Method`                 | 別 Story への切替時や画面を閉じた際に実行（`fn()`）                    |
+| `:animate`                        | `Number` / `Boolean`     | `dev` での定期再描画間隔（ms、下限 `50`）。`true` の場合は `100ms`     |
+| `:beforeRender`                   | `Method` / `null`        | `getMeta()` の `:beforeRender` を上書き・無効化                        |
+| `:devices`                        | `Array<String>` / `null` | `getMeta()` の `:devices` を上書き・解除                               |
+| `:excludeDevices`                 | `Array<String>` / `null` | `getMeta()` の `:excludeDevices` を上書き・解除                        |
+| `:capture`                        | `Dictionary` / `null`    | `getMeta()` の `:capture` をキー単位で上書き・リセット                 |
 
 > **非 ASCII 文字を含む `:name` / `:title` について**: `capture` 実行時は Connect IQ 3.0.0 以降のデバイスでログ出力を自動で UTF-8 パーセントエンコードするため、Windows 環境などでも日本語や記号（`°` 等）が文字化けせず、HTML レポートのソースコードジャンプ・行ハイライトも正しく紐づきます（CIQ 3.0.0 未満の機種では生文字列で出力されます）。
 

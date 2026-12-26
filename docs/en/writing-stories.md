@@ -52,18 +52,18 @@ Each story dictionary must specify one of `:render`, `:drawable`, or `:view`.
 
 ## Story Keys
 
-| Key                               | Type                     | Description                                                                             |
-| --------------------------------- | ------------------------ | --------------------------------------------------------------------------------------- |
-| `:name`                           | `String`                 | Display label (defaults to `"Story 0"`, `"Story 1"`, etc.). Non-ASCII characters work   |
-| `:render` / `:drawable` / `:view` | `Method`                 | Render or view factory method (specify only one)                                        |
-| `:props`                          | Any                      | Argument passed to the method (invoked with props only when the key exists)             |
-| `:setup`                          | `Method`                 | Runs right before rendering or view creation (`fn()`)                                   |
-| `:teardown`                       | `Method`                 | Runs when switching stories or closing the view (`fn()`)                                |
-| `:animate`                        | `Number` / `Boolean`     | Redraw interval in ms for `dev` (min `50`). `true` uses `100ms`                         |
-| `:beforeRender`                   | `Method` / `null`        | Overrides or disables `getMeta()` `:beforeRender`                                       |
-| `:devices`                        | `Array<String>` / `null` | Overrides or clears `getMeta()` `:devices`                                              |
-| `:excludeDevices`                 | `Array<String>` / `null` | Overrides or clears `getMeta()` `:excludeDevices`                                       |
-| `:capture`                        | `Dictionary` / `null`    | Overrides `getMeta()` `:capture` per key, or resets with `null`                         |
+| Key                               | Type                     | Description                                                                           |
+| --------------------------------- | ------------------------ | ------------------------------------------------------------------------------------- |
+| `:name`                           | `String`                 | Display label (defaults to `"Story 0"`, `"Story 1"`, etc.). Non-ASCII characters work |
+| `:render` / `:drawable` / `:view` | `Method`                 | Render or view factory method (specify only one)                                      |
+| `:props`                          | Any                      | Argument passed to the method (invoked with props only when the key exists)           |
+| `:setup`                          | `Method`                 | Runs right before rendering or view creation (`fn()`)                                 |
+| `:teardown`                       | `Method`                 | Runs when switching stories or closing the view (`fn()`)                              |
+| `:animate`                        | `Number` / `Boolean`     | Redraw interval in ms for `dev` (min `50`). `true` uses `100ms`                       |
+| `:beforeRender`                   | `Method` / `null`        | Overrides or disables `getMeta()` `:beforeRender`                                     |
+| `:devices`                        | `Array<String>` / `null` | Overrides or clears `getMeta()` `:devices`                                            |
+| `:excludeDevices`                 | `Array<String>` / `null` | Overrides or clears `getMeta()` `:excludeDevices`                                     |
+| `:capture`                        | `Dictionary` / `null`    | Overrides `getMeta()` `:capture` per key, or resets with `null`                       |
 
 > **Non-ASCII `:name` / `:title` values**: During `capture`, story names and folder paths are automatically UTF-8 percent-encoded on Connect IQ 3.0.0+ devices and decoded by the CLI. Symbols like `°` and non-ASCII text remain intact on Windows/localized environments, keeping HTML report labels and "Jump to source" highlighting working reliably (devices below CIQ 3.0.0 fall back to raw output).
 
