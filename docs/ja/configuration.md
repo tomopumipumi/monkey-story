@@ -44,6 +44,8 @@
 | `excludeAnnotations`         | `string[]`             | `[]`                                 | Story ビルド時に除外するアノテーション（`story` は自動で維持） |
 | `capture`                    | `object`               | 下記参照                             | `monkey-story capture` のデフォルト設定                        |
 
+> 元の `manifest.xml` は変更されません。ビルド時に `<outDir>/generated/manifest.xml` を生成し、`entry="MonkeyStoryApp"`・`type="watch-app"` への書き換えと対象デバイスの追加を行います。
+
 ### `stories` のオブジェクト記法
 
 ディレクトリごとに `titlePrefix` を付けたい場合はオブジェクトで指定できます。
