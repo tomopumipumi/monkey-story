@@ -56,7 +56,9 @@
 		"clean": "node scripts/clean.mjs",
 		"clean:all": "node scripts/clean.mjs --all",
 		"pack:check": "pnpm build && pnpm pack --dry-run",
-		"prepublishOnly": "pnpm check"
+		"prepublishOnly": "pnpm check",
+		"release:check": "node scripts/publish.mjs --dry-run",
+		"release": "node scripts/publish.mjs"
 	},
 	"dependencies": {
 		"chokidar": "^6.0.1",
