@@ -11,6 +11,7 @@ const SKIP_RE = /^\[monkey-story:skip\]\s+(\d+)\|([^|]*)\|([^|]*)\|(.*)$/;
 const READY_RE = /^\[monkey-story:ready\]\s+(\d+)\|([^|]*)\|(.*)$/;
 const ERROR_RE = /^\[monkey-story:error\]\s+(\d+)\|([^|]*)\|([^|]*)\|(.*)$/;
 const DONE_RE = /^\[monkey-story:done\]$/;
+const PERCENT_SEQ_RE = /(?:%[0-9A-Fa-f]{2})+/g;
 
 const INITIAL_STALL_TIMEOUT_MS = 45_000;
 const DEFAULT_STEP_STALL_TIMEOUT_MS = 30_000;
@@ -53,6 +54,15 @@ const registerStory = (
 	}
 	return storyId;
 };
+
+export const decodeLogField = (raw: string): string =>
+	raw.replace(PERCENT_SEQ_RE, (seq) => {
+		try {
+			return decodeURIComponent(seq);
+		} catch {
+			return seq;
+		}
+	});
 
 export const captureSingleDevice = (
 	sdkBin: string | undefined,
@@ -173,8 +183,8 @@ export const captureSingleDevice = (
 			const startMatch = START_RE.exec(line);
 			if (startMatch) {
 				const index = Number(startMatch[1]);
-				const folderPath = startMatch[2] ?? "";
-				const label = startMatch[3] ?? `Story ${index}`;
+				const folderPath = decodeLogField(startMatch[2] ?? "");
+				const label = decodeLogField(startMatch[3] ?? `Story ${index}`);
 				const displayPath = folderPath ? `${folderPath}/${label}` : label;
 				registerStory(storyMap, index, folderPath, label);
 				lastStartedLabel = `#${index} ${displayPath}`;
@@ -184,9 +194,9 @@ export const captureSingleDevice = (
 			const skipMatch = SKIP_RE.exec(line);
 			if (skipMatch) {
 				const index = Number(skipMatch[1]);
-				const folderPath = skipMatch[2] ?? "";
-				const label = skipMatch[3] ?? `Story ${index}`;
-				const reason = skipMatch[4] || "skipped";
+				const folderPath = decodeLogField(skipMatch[2] ?? "");
+				const label = decodeLogField(skipMatch[3] ?? `Story ${index}`);
+				const reason = decodeLogField(skipMatch[4] ?? "") || "skipped";
 				const displayPath = folderPath ? `${folderPath}/${label}` : label;
 				const storyId = registerStory(storyMap, index, folderPath, label);
 
@@ -204,9 +214,9 @@ export const captureSingleDevice = (
 			const errorMatch = ERROR_RE.exec(line);
 			if (errorMatch) {
 				const index = Number(errorMatch[1]);
-				const folderPath = errorMatch[2] ?? "";
-				const label = errorMatch[3] ?? `Story ${index}`;
-				const msg = errorMatch[4] || "Unknown error";
+				const folderPath = decodeLogField(errorMatch[2] ?? "");
+				const label = decodeLogField(errorMatch[3] ?? `Story ${index}`);
+				const msg = decodeLogField(errorMatch[4] ?? "") || "Unknown error";
 				const displayPath = folderPath ? `${folderPath}/${label}` : label;
 				const storyId = registerStory(storyMap, index, folderPath, label);
 
@@ -225,8 +235,8 @@ export const captureSingleDevice = (
 			const readyMatch = READY_RE.exec(line);
 			if (readyMatch) {
 				const index = Number(readyMatch[1]);
-				const folderPath = readyMatch[2] ?? "";
-				const label = readyMatch[3] ?? `Story ${index}`;
+				const folderPath = decodeLogField(readyMatch[2] ?? "");
+				const label = decodeLogField(readyMatch[3] ?? `Story ${index}`);
 				const displayPath = folderPath ? `${folderPath}/${label}` : label;
 				const storyId = registerStory(storyMap, index, folderPath, label);
 

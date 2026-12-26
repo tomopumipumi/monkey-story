@@ -103,9 +103,9 @@ class StoryCaptureHostView extends WatchUi.View {
             "[monkey-story:ready] " +
                 _index.toString() +
                 "|" +
-                entry.folderPath +
+                encodeLogField(entry.folderPath) +
                 "|" +
-                entry.node.label
+                encodeLogField(entry.node.label)
         );
 
         var delayMs = getEffectiveDelayMs(entry.node);
@@ -156,9 +156,9 @@ class StoryCaptureHostView extends WatchUi.View {
             "[monkey-story:start] " +
                 _index.toString() +
                 "|" +
-                entry.folderPath +
+                encodeLogField(entry.folderPath) +
                 "|" +
-                story.label
+                encodeLogField(story.label)
         );
 
         if (story.isViewStory()) {
@@ -334,11 +334,11 @@ class StoryCaptureHostView extends WatchUi.View {
             "[monkey-story:skip] " +
                 _index.toString() +
                 "|" +
-                entry.folderPath +
+                encodeLogField(entry.folderPath) +
                 "|" +
-                entry.node.label +
+                encodeLogField(entry.node.label) +
                 "|" +
-                reason
+                encodeLogField(reason)
         );
     }
 
@@ -357,11 +357,11 @@ class StoryCaptureHostView extends WatchUi.View {
             "[monkey-story:error] " +
                 _index.toString() +
                 "|" +
-                entry.folderPath +
+                encodeLogField(entry.folderPath) +
                 "|" +
-                entry.node.label +
+                encodeLogField(entry.node.label) +
                 "|" +
-                msg
+                encodeLogField(msg)
         );
     }
 
@@ -376,6 +376,41 @@ class StoryCaptureHostView extends WatchUi.View {
 
     private function stopTimer() as Void {
         _timer.stop();
+    }
+
+    hidden function encodeLogField(text as String) as String {
+        if (!(text has :toUtf8Array)) {
+            return text;
+        }
+
+        var bytes = text.toUtf8Array();
+        var len = bytes.size();
+        var needsEncode = false;
+        for (var i = 0; i < len; i++) {
+            var b = (bytes[i] as Number) & 0xFF;
+            if (b < 0x20 || b > 0x7E || b == 0x25 || b == 0x7C) {
+                needsEncode = true;
+                break;
+            }
+        }
+        if (!needsEncode) {
+            return text;
+        }
+
+        var hex = [
+            "0", "1", "2", "3", "4", "5", "6", "7",
+            "8", "9", "A", "B", "C", "D", "E", "F"
+        ] as Array<String>;
+        var out = "";
+        for (var i = 0; i < len; i++) {
+            var b = (bytes[i] as Number) & 0xFF;
+            if (b < 0x20 || b > 0x7E || b == 0x25 || b == 0x7C) {
+                out += "%" + hex[(b >> 4) & 0x0F] + hex[b & 0x0F];
+            } else {
+                out += b.toChar().toString();
+            }
+        }
+        return out;
     }
 }
 
