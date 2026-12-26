@@ -132,15 +132,17 @@ export const createSimulatorController = (): SimulatorController => {
 			return false;
 		}
 
+		const primaryPort = SIMULATOR_PORTS[0];
 		const occupiedPorts = new Set(await getOpenSimulatorPorts());
-		if (occupiedPorts.has(SIMULATOR_PORTS[0])) {
+		console.log("[monkey-story] Starting Connect IQ simulator...");
+		if (occupiedPorts.has(primaryPort)) {
 			const hint =
 				process.platform === "win32"
-					? "Run: Get-NetTCPConnection -LocalPort 1234 -State Listen"
-					: "Run: ss -tlnp | grep :1234  (or lsof -i :1234)";
+					? `Run: Get-NetTCPConnection -LocalPort ${primaryPort} -State Listen`
+					: `Run: ss -tlnp | grep :${primaryPort}  (or lsof -i :${primaryPort})`;
 			throw new Error(
-				`[monkey-story] Port ${SIMULATOR_PORTS[0]} is already in use by another process. ` +
-					`Connect IQ's monkeydo connects to port ${SIMULATOR_PORTS[0]} first and will hang or fail to load the app. ` +
+				`[monkey-story] Port ${primaryPort} is already in use by another process. ` +
+					`Connect IQ's monkeydo connects to port ${primaryPort} first and will hang or fail to load the app. ` +
 					`Stop the conflicting process and try again. (${hint})`,
 			);
 		}
