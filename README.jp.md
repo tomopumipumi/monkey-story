@@ -15,7 +15,7 @@ Garmin Connect IQ（Monkey C）向けの UI コンポーネント確認ツール
 <img src="https://github.com/user-attachments/assets/aa3d4201-80fc-4e0d-8b6b-a15f9a2a3180" style="width: 700px; height: auto;">
 <img src="https://github.com/user-attachments/assets/ecddb7eb-a7a5-41a8-b2f0-1d995ae048dd" style="width: 700px; height: auto;">
 
-- **[YAMAKAGE キャプチャレポート デモ](https://c997bff6.monkey-story-yamakage.pages.dev)**
+- **[YAMAKAGE キャプチャレポート デモ](https://ebd016f3.monkey-story-yamakage.pages.dev)**
 - **[YAMAKAGE(Github リポジトリ)](https://github.com/tomopumipumi/yamakage/tree/main/yamakage-watch-app)**
 
 ---

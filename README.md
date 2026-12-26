@@ -15,7 +15,7 @@ Here is a live report generated from the stories of my Garmin app (YAMAKAGE):
 <img src="https://github.com/user-attachments/assets/aa3d4201-80fc-4e0d-8b6b-a15f9a2a3180" style="width: 700px; height: auto;">
 <img src="https://github.com/user-attachments/assets/ecddb7eb-a7a5-41a8-b2f0-1d995ae048dd" style="width: 700px; height: auto;">
 
-- **[YAMAKAGE Capture Report Demo](https://c997bff6.monkey-story-yamakage.pages.dev)**
+- **[YAMAKAGE Capture Report Demo](https://ebd016f3.monkey-story-yamakage.pages.dev)**
 - **[YAMAKAGE (GitHub Repository)](https://github.com/tomopumipumi/yamakage/tree/main/yamakage-watch-app)**
 
 ---
