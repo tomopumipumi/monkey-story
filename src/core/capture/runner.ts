@@ -101,11 +101,16 @@ export const runAllDeviceCaptures = async (
 		}
 
 		if (options.autoStartSimulator !== false) {
-			if (displaySession.mode === "xvfb" && (await isSimulatorRunning())) {
-				throw new Error(
-					`[monkey-story] Another Connect IQ simulator instance is already running. ` +
-						`Close it before running in "xvfb" (--headless) mode so monkey-story can launch the simulator inside Xvfb.`,
+			if (await isSimulatorRunning()) {
+				options.onProgress?.(
+					"[monkey-story] Existing Connect IQ simulator detected. Stopping it for a clean start...",
 				);
+				const stopped = await simulator.stop();
+				if (!stopped) {
+					throw new Error(
+						`[monkey-story] Could not stop the existing Connect IQ simulator instance. Close it manually and retry.`,
+					);
+				}
 			}
 			await simulator.ensureRunning(sdkBin, undefined, displaySession.env);
 		}
