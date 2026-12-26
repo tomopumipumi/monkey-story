@@ -4,6 +4,8 @@
 
 ## Commands
 
+Global flags: `-v, --version` (show version), `-h, --help` (show help)
+
 ### `monkey-story dev`
 
 Starts the simulator and watches stories, sources, resources, `manifest.xml`, and `.jungle` files for automatic rebuilds and relaunches.
@@ -55,24 +57,37 @@ npx monkey-story capture [options]
 
 #### Options
 
-| Option                 | Description                                                                                |
-| ---------------------- | ------------------------------------------------------------------------------------------ |
-| `--devices <ids>`      | Comma-separated device IDs to capture (repeatable)                                         |
-| `-d, --device <id>`    | Add a single target device ID                                                              |
-| `-y, --key <path>`     | Path to Garmin developer key                                                               |
-| `-o, --out <dir>`      | Output directory for the report                                                            |
-| `--delay <ms>`         | Wait time after `ready` before advancing (default: `900`)                                  |
-| `--settle <ms>`        | Wait time after render before emitting `ready` (default: `250`)                            |
-| `--timeout <ms>`       | Max total wait time per device (defaults to stall detection)                               |
-| `--sdk <dir>`          | Override Connect IQ SDK `bin` directory                                                    |
-| `--capture-cmd <cmd>`  | Custom screenshot command (`{output}` expands to PNG path; `MONKEY_STORY_OUT` is also set) |
-| `--no-start-simulator` | Do not auto-launch `connectiq`                                                             |
-| `--serve`              | Serve the generated report over a local HTTP server                                        |
-| `-p, --port <port>`    | Port for `--serve` (default: `4173`)                                                       |
-| `--open`               | Open the generated report in your browser                                                  |
-| `--display <mode>`     | Linux display mode: `auto`, `gui`, or `xvfb` (default: `auto`)                             |
-| `--headless`           | Shorthand for `--display xvfb` (Linux headless capture)                                    |
-| `--no-source`          | Omit `.stories.mc` source code from the HTML report                                        |
+| Option                 | Description                                                                                             |
+| ---------------------- | ------------------------------------------------------------------------------------------------------- |
+| `--devices <ids>`      | Comma-separated device IDs to capture (repeatable)                                                      |
+| `-d, --device <id>`    | Add a single target device ID                                                                           |
+| `-y, --key <path>`     | Path to Garmin developer key                                                                            |
+| `-o, --out <dir>`      | Output directory for the report                                                                         |
+| `--delay <ms>`         | Wait time after `ready` before advancing (default: `900`)                                               |
+| `--settle <ms>`        | Wait time after render before emitting `ready` (default: `250`)                                         |
+| `--timeout <ms>`       | Max total wait time per device (defaults to stall detection)                                            |
+| `--sdk <dir>`          | Override Connect IQ SDK `bin` directory                                                                 |
+| `--capture-cmd <cmd>`  | Custom screenshot command (`{output}` expands to PNG path; `MONKEY_STORY_OUT` is also set)              |
+| `--no-start-simulator` | Do not stop, launch, or close the simulator automatically (use a manually managed simulator instance)   |
+| `--serve`              | Serve the generated report over a local HTTP server                                                     |
+| `-p, --port <port>`    | Port for `--serve` (implies `--serve`; defaults to `4173` and falls back to a random port if omitted)   |
+| `--open`               | Open the generated report in your browser                                                               |
+| `--display <mode>`     | Linux display mode: `auto`, `gui`, or `xvfb` (default: `auto`)                                          |
+| `--headless`           | Shorthand for `--display xvfb` (Linux headless capture)                                                 |
+| `--no-source`          | Omit `.stories.mc` source code from the HTML report                                                     |
+
+#### Simulator Lifecycle & Exit Code
+
+- **Clean restart & automatic shutdown**: Unless `--no-start-simulator` is passed, `capture` automatically stops any already-running Connect IQ simulator before launching a clean instance in the selected display mode (`gui` or `xvfb`), and shuts the simulator down once capture completes (before starting the `--serve` report server).
+- **Exit code**: If any target device fails with `build_failed` or `runtime_failed`, the command still writes the report and exits with status code `1`.
+
+## HTML Report Features
+
+The generated report (`index.html`) includes:
+
+- **Multi-device comparison**: Browse the story tree and inspect screenshots across all captured devices in a responsive layout for desktop and mobile.
+- **Skipped & error story visualization**: Stories skipped via `:capture => { :skip => true }` or `:devices` / `:excludeDevices`, as well as stories that threw runtime errors during capture, are recorded in `report.json` and surfaced with their status, reason, and error details in the report UI.
+- **Source code viewer**: Unless `--no-source` is set, `.stories.mc` files are embedded with line highlighting, "Jump to source" navigation, vertical panel resizing, and a maximize toggle.
 
 ## Platform Notes
 
@@ -90,7 +105,7 @@ Grant **Screen Recording** permission to your terminal or IDE on first run (Syst
 - **Headless mode (`--headless` / `--display xvfb`)**:
   - Launches the simulator inside Xvfb so screen locks and focus changes do not interrupt captures. Recommended when capturing many devices on WSLg.
   - Install `xvfb` (and optionally `openbox`).
-  - Close any running Connect IQ simulator instance before starting headless capture.
+  - Any existing simulator instance is automatically stopped and restarted inside Xvfb unless `--no-start-simulator` is passed.
 - **Containers**: Host OS sleep cannot be prevented from inside a container. Keep the host awake during long captures.
 
 ## Troubleshooting
@@ -98,3 +113,4 @@ Grant **Screen Recording** permission to your terminal or IDE on first run (Syst
 - **Unsupported permission error on specific devices**: During compilation, monkey-story detects unsupported permission errors and automatically retries after removing those permissions from the generated `manifest.xml`.
 - **Heavy stories captured mid-draw**: Increase wait time via `:capture => { :settleMs => 500 }` in `getMeta()` or the story, or pass `--settle` / `--delay`.
 - **Flaky screenshots on animated stories**: Set `:capture => { :skip => true }` on animated stories and capture static state stories instead (see [Writing Stories](./writing-stories.md)).
+- **Data Field / Watch Face code fails to build or run**: Because the runner executes as a `watch-app`, code directly tied to `DataField` or `WatchFace` lifecycles/APIs may not work. Extract the rendering logic and preview it with `:render` / `:drawable` and mock `:props`.

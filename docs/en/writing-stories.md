@@ -4,6 +4,8 @@
 
 Name story files `*.stories.mc`. Define a `module` annotated with `(:story)` containing `getStories()` (required) and `getMeta()` (optional).
 
+> Each `*.stories.mc` module name must be unique across your project; duplicate module names will fail generation.
+
 ## Render Modes (Specify Exactly One)
 
 Each story dictionary must specify one of `:render`, `:drawable`, or `:view`.
@@ -13,6 +15,8 @@ Each story dictionary must specify one of `:render`, `:drawable`, or `:view`.
 | `:render`   | `fn(dc)` or `fn(dc, props)`                                        | Function-based rendering components |
 | `:drawable` | `fn()` or `fn(props)` -> `WatchUi.Drawable`                        | `WatchUi.Drawable` subclasses       |
 | `:view`     | `fn()` or `fn(props)` -> `WatchUi.View` or `[View, InputDelegate]` | Full screens and input handling     |
+
+> **Tip for Data Field / Watch Face projects**: Because the runner executes as a `watch-app`, passing `WatchUi.DataField` or `WatchUi.WatchFace` subclasses directly to `:view` may not behave as expected. Prefer extracting rendering logic into `:render` or `:drawable` and supplying mock data via `:props`.
 
 ### `:render` Example
 
@@ -48,18 +52,20 @@ Each story dictionary must specify one of `:render`, `:drawable`, or `:view`.
 
 ## Story Keys
 
-| Key                               | Type                     | Description                                                                 |
-| --------------------------------- | ------------------------ | --------------------------------------------------------------------------- |
-| `:name`                           | `String`                 | Display label (defaults to `"Story 0"`, `"Story 1"`, etc.)                  |
-| `:render` / `:drawable` / `:view` | `Method`                 | Render or view factory method (specify only one)                            |
-| `:props`                          | Any                      | Argument passed to the method (invoked with props only when the key exists) |
-| `:setup`                          | `Method`                 | Runs right before rendering or view creation (`fn()`)                       |
-| `:teardown`                       | `Method`                 | Runs when switching stories or closing the view (`fn()`)                    |
-| `:animate`                        | `Number` / `Boolean`     | Redraw interval in ms for `dev` (min `50`). `true` uses `100ms`             |
-| `:beforeRender`                   | `Method` / `null`        | Overrides or disables `getMeta()` `:beforeRender`                           |
-| `:devices`                        | `Array<String>` / `null` | Overrides or clears `getMeta()` `:devices`                                  |
-| `:excludeDevices`                 | `Array<String>` / `null` | Overrides or clears `getMeta()` `:excludeDevices`                           |
-| `:capture`                        | `Dictionary` / `null`    | Overrides `getMeta()` `:capture` per key, or resets with `null`             |
+| Key                               | Type                     | Description                                                                             |
+| --------------------------------- | ------------------------ | --------------------------------------------------------------------------------------- |
+| `:name`                           | `String`                 | Display label (defaults to `"Story 0"`, `"Story 1"`, etc.). Non-ASCII characters work   |
+| `:render` / `:drawable` / `:view` | `Method`                 | Render or view factory method (specify only one)                                        |
+| `:props`                          | Any                      | Argument passed to the method (invoked with props only when the key exists)             |
+| `:setup`                          | `Method`                 | Runs right before rendering or view creation (`fn()`)                                   |
+| `:teardown`                       | `Method`                 | Runs when switching stories or closing the view (`fn()`)                                |
+| `:animate`                        | `Number` / `Boolean`     | Redraw interval in ms for `dev` (min `50`). `true` uses `100ms`                         |
+| `:beforeRender`                   | `Method` / `null`        | Overrides or disables `getMeta()` `:beforeRender`                                       |
+| `:devices`                        | `Array<String>` / `null` | Overrides or clears `getMeta()` `:devices`                                              |
+| `:excludeDevices`                 | `Array<String>` / `null` | Overrides or clears `getMeta()` `:excludeDevices`                                       |
+| `:capture`                        | `Dictionary` / `null`    | Overrides `getMeta()` `:capture` per key, or resets with `null`                         |
+
+> **Non-ASCII `:name` / `:title` values**: During `capture`, story names and folder paths are automatically UTF-8 percent-encoded on Connect IQ 3.0.0+ devices and decoded by the CLI. Symbols like `°` and non-ASCII text remain intact on Windows/localized environments, keeping HTML report labels and "Jump to source" highlighting working reliably (devices below CIQ 3.0.0 fall back to raw output).
 
 ## `getMeta()` and Override Rules
 

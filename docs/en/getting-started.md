@@ -14,6 +14,18 @@
 sudo apt-get update && sudo apt-get install -y xdotool imagemagick xvfb openbox
 ```
 
+## Supported App Types & Limitations
+
+`monkey-story` is currently designed primarily for **Watch Apps (`watch-app`)**. When building stories, your original `manifest.xml` is left untouched; instead, `.monkey-story/generated/manifest.xml` rewrites `<iq:application>` to `entry="MonkeyStoryApp"` and `type="watch-app"`.
+
+- **Data Field / Watch Face / Widget / Audio Content Provider projects**
+  - Isolated rendering functions (`:render`), `WatchUi.Drawable` subclasses (`:drawable`), and general `WatchUi.View` components (`:view`) often work out of the box for component previewing and multi-device visual testing.
+  - However, these app types are **not fully supported**, and the following limitations apply:
+    - `WatchUi.DataField` lifecycles such as `compute(info)` and field layout slots / obscurity flags are not emulated.
+    - `WatchUi.WatchFace`-specific behaviors such as low-power mode, `onPartialUpdate()`, or watch-face-only APIs/complications may not work.
+    - Memory limits and available permissions reflect `watch-app` rather than your production app type.
+  - For Data Field or Watch Face projects, extract UI rendering into `:render` or `:drawable` functions and pass mock state through `:props`.
+
 ## 1. Install
 
 Run in your Garmin project root:

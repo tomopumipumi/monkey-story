@@ -44,6 +44,8 @@ Place `monkey-story.config.json` in your project root to customize behavior. Wit
 | `excludeAnnotations`         | `string[]`             | `[]`                             | Annotations to exclude during story builds (`story` is always kept) |
 | `capture`                    | `object`               | See below                        | Default options for `monkey-story capture`                          |
 
+> Your original `manifest.xml` is never modified. At build time, `<outDir>/generated/manifest.xml` is generated with `entry="MonkeyStoryApp"`, `type="watch-app"`, and any additional target devices merged in.
+
 ### Object Form for `stories`
 
 Use objects to attach a `titlePrefix` per directory:
