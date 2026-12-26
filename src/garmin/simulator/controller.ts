@@ -1,7 +1,12 @@
 import { type ChildProcess, execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { spawnSdkTool, terminateProcessTree } from "../sdk";
-import { isSimulatorRunning } from "./portProbe";
+import {
+	getOpenSimulatorPorts,
+	hasSimulatorProcess,
+	isSimulatorRunning,
+	SIMULATOR_PORTS,
+} from "./portProbe";
 
 const execFileAsync = promisify(execFile);
 
@@ -127,7 +132,18 @@ export const createSimulatorController = (): SimulatorController => {
 			return false;
 		}
 
-		console.log("[monkey-story] Starting Connect IQ simulator...");
+		const occupiedPorts = new Set(await getOpenSimulatorPorts());
+		if (occupiedPorts.has(SIMULATOR_PORTS[0])) {
+			const hint =
+				process.platform === "win32"
+					? "Run: Get-NetTCPConnection -LocalPort 1234 -State Listen"
+					: "Run: ss -tlnp | grep :1234  (or lsof -i :1234)";
+			throw new Error(
+				`[monkey-story] Port ${SIMULATOR_PORTS[0]} is already in use by another process. ` +
+					`Connect IQ's monkeydo connects to port ${SIMULATOR_PORTS[0]} first and will hang or fail to load the app. ` +
+					`Stop the conflicting process and try again. (${hint})`,
+			);
+		}
 
 		const child = spawnSdkTool(sdkBin, "connectiq", [], {
 			detached: process.platform !== "win32",
@@ -144,12 +160,22 @@ export const createSimulatorController = (): SimulatorController => {
 			}
 		});
 
-		const ready = await pollUntil(isSimulatorRunning, Date.now() + timeoutMs);
+		const isNewSimulatorReady = async (): Promise<boolean> => {
+			if (!(await hasSimulatorProcess())) return false;
+			const openPorts = await getOpenSimulatorPorts();
+			return openPorts.some((port) => !occupiedPorts.has(port));
+		};
+
+		const ready = await pollUntil(isNewSimulatorReady, Date.now() + timeoutMs);
 		if (!ready) {
 			await stop();
+			const portHint =
+				occupiedPorts.size > 0
+					? ` Port(s) ${[...occupiedPorts].join(", ")} were occupied by another process — closing conflicting apps may resolve this.`
+					: "";
 			throw new Error(
 				`[monkey-story] Timed out waiting for Connect IQ simulator (${timeoutMs}ms). ` +
-					`Check DISPLAY/WSLg/Xvfb settings or launch connectiq manually.`,
+					`Check DISPLAY/WSLg/Xvfb settings or launch connectiq manually.${portHint}`,
 			);
 		}
 
