@@ -207,6 +207,8 @@ const main = async () => {
 };
 
 main().catch((err) => {
-	console.error(`\n[publish] Error: ${err instanceof Error ? err.message : err}`);
+	console.error(
+		`\n[publish] Error: ${err instanceof Error ? err.message : err}`,
+	);
 	process.exit(1);
 });
