@@ -75,6 +75,7 @@ npx monkey-story capture [options]
 | `--display <mode>`     | Linux のディスプレイ方式（`auto` / `gui` / `xvfb`、デフォルト: `auto`）                                    |
 | `--headless`           | `--display xvfb` の短縮指定（Linux 向けヘッドレス撮影）                                                    |
 | `--no-source`          | `.stories.mc` のソースコードをレポートに含めない                                                           |
+| `--keep-annotations` | レポートディレクトリ内の既存 `annotations.json` を削除せず保持する |
 
 #### シミュレーターの自動管理と終了コード
 
@@ -88,6 +89,7 @@ npx monkey-story capture [options]
 - **マルチデバイス比較ビュー**: フォルダツリーから Story を選択し、対象デバイスごとのスクリーンショットを並べて確認できます（デスクトップ・モバイル対応のレスポンシブレイアウト）。
 - **Skipped / Error の可視化**: `:capture => { :skip => true }` や `:devices` / `:excludeDevices` によりスキップされた Story、および描画中に実行時エラーが発生した Story を `report.json` に記録し、理由やエラー内容をレポート上で確認できます。
 - **ソースコードビューア**: `--no-source` を指定しない限り `.stories.mc` を埋め込み、選択中 Story の該当箇所へのジャンプ・行ハイライト・パネルの縦方向リサイズおよび最大化が行えます。
+- **外部アノテーション & 比較ビュー**: レポートと同階層の `annotations.json` を読み込み（HTTP 経由の自動取得、またはファイル選択・ドラッグ＆ドロップ）、サマリー・重要度バッジ・フィルタ・Before / After / Split / Diff 比較・SVG 領域オーバーレイ・`codeLocation` からのソース行ジャンプを表示できます（詳細は [アノテーション & VRT / AI 連携](./annotations-and-ai.md)）。
 
 ## プラットフォーム別の注意点
 

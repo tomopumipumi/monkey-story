@@ -14,6 +14,7 @@ Data Field / Watch Face / Widget などのプロジェクトでもコンポー�
 2. [Story の書き方](./writing-stories.md) — `:render` / `:drawable` / `:view`、`getMeta()` と Override 仕様
 3. [設定ファイル](./configuration.md) — `monkey-story.config.json` の項目一覧とデバイス解決の優先順位
 4. [CLI と自動キャプチャ](./cli-and-capture.md) — コマンド一覧、`dev` の操作、`capture` とレポート機能・ヘッドレス実行
+5. [アノテーション & VRT / AI 連携](./annotations-and-ai.md) — `annotations.json`、比較ビュー、領域オーバーレイ、`llms-full.md` の活用
 
 ## できること
 

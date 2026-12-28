@@ -8,7 +8,7 @@ Place `monkey-story.config.json` in your project root to customize behavior. Wit
 
 ```json
 {
-	"$schema": "[https://unpkg.com/monkey-story/monkey-story.schema.json](https://unpkg.com/monkey-story/monkey-story.schema.json)",
+	"$schema": "https://unpkg.com/monkey-story/monkey-story.schema.json",
 	"stories": ["source/**/*.stories.mc"],
 	"device": "fr265",
 	"manifestPath": "manifest.xml",
@@ -20,7 +20,8 @@ Place `monkey-story.config.json` in your project root to customize behavior. Wit
 		"delayMs": 900,
 		"settleMs": 250,
 		"reportDir": ".monkey-story/report",
-		"includeSource": true
+		"includeSource": true,
+		"keepAnnotations": false
 	}
 }
 ```
@@ -78,6 +79,7 @@ Use objects to attach a `titlePrefix` per directory:
 | `timeoutMs`     | `number`                    | Unset (stall detection)        | Optional max total wait time (ms) per device         |
 | `reportDir`     | `string`                    | `"<outDir>/report"`            | Output directory for the HTML report and images      |
 | `includeSource` | `boolean`                   | `true`                         | Embed `.stories.mc` source code into the HTML report |
+| `keepAnnotations` | `boolean` | `false` | Preserve existing `annotations.json` in `reportDir` across capture runs (default removes stale `annotations.json`) |
 
 ## Resolution Priority
 
@@ -108,3 +110,4 @@ Use objects to attach a `titlePrefix` per directory:
 
 - [Writing Stories](./writing-stories.md)
 - [CLI & Capture](./cli-and-capture.md)
+- [Annotations & AI / VRT Integration](./annotations-and-ai.md)

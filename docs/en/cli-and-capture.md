@@ -75,6 +75,7 @@ npx monkey-story capture [options]
 | `--display <mode>`     | Linux display mode: `auto`, `gui`, or `xvfb` (default: `auto`)                                        |
 | `--headless`           | Shorthand for `--display xvfb` (Linux headless capture)                                               |
 | `--no-source`          | Omit `.stories.mc` source code from the HTML report                                                   |
+| `--keep-annotations` | Preserve existing `annotations.json` in the report directory across capture runs |
 
 #### Simulator Lifecycle & Exit Code
 
@@ -88,6 +89,7 @@ The generated report (`index.html`) includes:
 - **Multi-device comparison**: Browse the story tree and inspect screenshots across all captured devices in a responsive layout for desktop and mobile.
 - **Skipped & error story visualization**: Stories skipped via `:capture => { :skip => true }` or `:devices` / `:excludeDevices`, as well as stories that threw runtime errors during capture, are recorded in `report.json` and surfaced with their status, reason, and error details in the report UI.
 - **Source code viewer**: Unless `--no-source` is set, `.stories.mc` files are embedded with line highlighting, "Jump to source" navigation, vertical panel resizing, and a maximize toggle.
+- **External annotations & visual comparison**: Optionally loads `annotations.json` (auto-fetched over HTTP or loaded via file picker / drag-and-drop) to display review summaries, severity badges, filters, Before / After / Split / Diff image comparisons, SVG region overlays, and clickable `codeLocation` jumps to the embedded source panel (see [Annotations & AI / VRT Integration](./annotations-and-ai.md)).
 
 ## Platform Notes
 

@@ -8,7 +8,7 @@
 
 ```json
 {
-	"$schema": "[https://unpkg.com/monkey-story/monkey-story.schema.json](https://unpkg.com/monkey-story/monkey-story.schema.json)",
+	"$schema": "https://unpkg.com/monkey-story/monkey-story.schema.json",
 	"stories": ["source/**/*.stories.mc"],
 	"device": "fr265",
 	"manifestPath": "manifest.xml",
@@ -20,7 +20,8 @@
 		"delayMs": 900,
 		"settleMs": 250,
 		"reportDir": ".monkey-story/report",
-		"includeSource": true
+		"includeSource": true,
+		"keepAnnotations": false
 	}
 }
 ```
@@ -78,6 +79,7 @@
 | `timeoutMs`     | `number`                    | 未設定（ストール検知）  | 1 デバイスあたりの最大待機時間（ms）                     |
 | `reportDir`     | `string`                    | `"<outDir>/report"`     | HTML レポートと画像の出力先                              |
 | `includeSource` | `boolean`                   | `true`                  | `.stories.mc` のソースコードを HTML レポートに埋め込むか |
+| `keepAnnotations` | `boolean` | `false` | 再キャプチャ時に `reportDir` 内の既存 `annotations.json` を保持するか（デフォルトは古い `annotations.json` を削除） |
 
 ## 値の優先順位
 
@@ -108,3 +110,4 @@
 
 - [Story の書き方](./writing-stories.md)
 - [CLI と自動キャプチャ](./cli-and-capture.md)
+- [アノテーション & VRT / AI 連携](./annotations-and-ai.md)

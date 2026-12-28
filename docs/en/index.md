@@ -12,6 +12,7 @@ Documentation for monkey-story, a UI component preview and automated screenshot 
 2. [Writing Stories](./writing-stories.md) — `:render` / `:drawable` / `:view`, `getMeta()`, and override rules
 3. [Configuration](./configuration.md) — `monkey-story.config.json` options and resolution priority
 4. [CLI & Capture](./cli-and-capture.md) — Commands, simulator controls, capture options, report features, and headless mode
+5. [Annotations & AI / VRT Integration](./annotations-and-ai.md) — `annotations.json`, visual diff comparison, region overlays, and `llms-full.md`
 
 ## Overview
 
