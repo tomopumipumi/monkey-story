@@ -70,16 +70,16 @@ Use objects to attach a `titlePrefix` per directory:
 
 ## `capture` Options
 
-| Key             | Type                        | Default                        | Description                                          |
-| --------------- | --------------------------- | ------------------------------ | ---------------------------------------------------- |
-| `devices`       | `string[]`                  | All products in `manifest.xml` | Target device IDs to capture                         |
-| `display`       | `"auto" \| "gui" \| "xvfb"` | `"auto"`                       | Display mode on Linux                                |
-| `delayMs`       | `number`                    | `900`                          | Wait time (ms) after `ready` before advancing        |
-| `settleMs`      | `number`                    | `250`                          | Wait time (ms) after render before emitting `ready`  |
-| `timeoutMs`     | `number`                    | Unset (stall detection)        | Optional max total wait time (ms) per device         |
-| `reportDir`     | `string`                    | `"<outDir>/report"`            | Output directory for the HTML report and images      |
-| `includeSource` | `boolean`                   | `true`                         | Embed `.stories.mc` source code into the HTML report |
-| `keepAnnotations` | `boolean` | `false` | Preserve existing `annotations.json` in `reportDir` across capture runs (default removes stale `annotations.json`) |
+| Key               | Type                        | Default                        | Description                                                                                                        |
+| ----------------- | --------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `devices`         | `string[]`                  | All products in `manifest.xml` | Target device IDs to capture                                                                                       |
+| `display`         | `"auto" \| "gui" \| "xvfb"` | `"auto"`                       | Display mode on Linux                                                                                              |
+| `delayMs`         | `number`                    | `900`                          | Wait time (ms) after `ready` before advancing                                                                      |
+| `settleMs`        | `number`                    | `250`                          | Wait time (ms) after render before emitting `ready`                                                                |
+| `timeoutMs`       | `number`                    | Unset (stall detection)        | Optional max total wait time (ms) per device                                                                       |
+| `reportDir`       | `string`                    | `"<outDir>/report"`            | Output directory for the HTML report and images                                                                    |
+| `includeSource`   | `boolean`                   | `true`                         | Embed `.stories.mc` source code into the HTML report                                                               |
+| `keepAnnotations` | `boolean`                   | `false`                        | Preserve existing `annotations.json` in `reportDir` across capture runs (default removes stale `annotations.json`) |
 
 ## Resolution Priority
 

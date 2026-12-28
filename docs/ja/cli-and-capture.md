@@ -75,12 +75,47 @@ npx monkey-story capture [options]
 | `--display <mode>`     | Linux のディスプレイ方式（`auto` / `gui` / `xvfb`、デフォルト: `auto`）                                    |
 | `--headless`           | `--display xvfb` の短縮指定（Linux 向けヘッドレス撮影）                                                    |
 | `--no-source`          | `.stories.mc` のソースコードをレポートに含めない                                                           |
-| `--keep-annotations` | レポートディレクトリ内の既存 `annotations.json` を削除せず保持する |
+| `--keep-annotations`   | レポートディレクトリ内の既存 `annotations.json` を削除せず保持する                                         |
 
 #### シミュレーターの自動管理と終了コード
 
 - **クリーン再起動と自動終了**: `--no-start-simulator` を指定しない場合、`capture` 開始時に既存の Connect IQ シミュレーターが起動していれば一度終了してから現在のディスプレイ設定（`gui` / `xvfb`）でクリーン起動します。また、全デバイスの撮影完了後（`--serve` のサーバー起動前）にシミュレーターを自動で終了します。
 - **終了コード**: 1 台でもデバイス単位のビルド失敗（`build_failed`）または実行失敗（`runtime_failed`）があると、レポート出力後に終了コード `1` で終了します。
+
+---
+
+### `monkey-story ai-context`
+
+実行中の `monkey-story` バージョンに同梱された AI 向けコンテキスト（`llms-full.md`）を出力・保存します。`npx` 経由で実行していて `node_modules/monkey-story/` が手元にない環境でもバージョン一致の仕様を取得できます。
+
+```bash
+npx monkey-story ai-context [-o <path>] [--path]
+```
+
+| オプション | 説明 |
+| --- | --- |
+| `-o, --out <path>` | 標準出力の代わりに指定パスへ `llms-full.md` を書き出す |
+| `--path` | 同梱されている `llms-full.md` の絶対パスのみを表示する |
+
+---
+
+### `monkey-story schema`
+
+同梱の JSON Schema（`monkey-story.schema.json` / `annotations.schema.json`）を出力・保存します。引数を省略すると利用可能なスキーマ一覧を表示します。
+
+```bash
+npx monkey-story schema [config|annotations] [-o <path>] [--path]
+```
+
+| 指定名 | 対象ファイル |
+| --- | --- |
+| `config` | `monkey-story.schema.json` |
+| `annotations` | `annotations.schema.json` |
+
+| オプション | 説明 |
+| --- | --- |
+| `-o, --out <path>` | 標準出力の代わりに指定パスへスキーマ JSON を書き出す |
+| `--path` | 同梱されているスキーマファイルの絶対パスのみを表示する |
 
 ## HTML レポートの機能
 

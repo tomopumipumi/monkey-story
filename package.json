@@ -1,6 +1,6 @@
 {
 	"name": "monkey-story",
-	"version": "0.3.2",
+	"version": "0.3.3",
 	"description": "UI component explorer & preview runner for Garmin Connect IQ (Monkey C)",
 	"license": "MIT",
 	"type": "module",
@@ -16,6 +16,12 @@
 		"annotations.schema.json",
 		"llms-full.md"
 	],
+	"exports": {
+		".": "./dist/index.js",
+		"./monkey-story.schema.json": "./monkey-story.schema.json",
+		"./annotations.schema.json": "./annotations.schema.json",
+		"./llms-full.md": "./llms-full.md"
+	},
 	"engines": {
 		"node": ">=20"
 	},

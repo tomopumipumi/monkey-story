@@ -134,6 +134,8 @@ Optional JSON file in `<projectRoot>/monkey-story.config.json`.
 | `monkey-story build`    | Build standalone `.prg` for watch sideloading (default: `monkey-story-dist/monkey-story-<device>.prg`) | `-d/--device`, `-y/--key`, `-o/--out`                                                                                                                                                                                                                                                |
 | `monkey-story generate` | Generate `<outDir>/generated/` files without compiling                                                 | `-d/--device`, `-y/--key`                                                                                                                                                                                                                                                            |
 | `monkey-story capture`  | Build & run automated capture across devices, generate `report.json` and `index.html`                  | `--devices <ids>` (repeatable/comma-separated), `-d`, `-y`, `-o/--out`, `--delay`, `--settle`, `--timeout`, `--sdk`, `--capture-cmd`, `--no-start-simulator`, `--display <auto \| gui \| xvfb>`, `--headless`, `--no-source`, `--keep-annotations`, `--serve`, `-p/--port`, `--open` |
+| `monkey-story ai-context` | Print or export bundled `llms-full.md` matching the active package version | `-o/--out <path>`, `--path` |
+| `monkey-story schema [name]` | Print or export bundled JSON Schema (`config` \| `annotations`; omit name to list) | `-o/--out <path>`, `--path` |
 
 Runtime behaviors to know:
 

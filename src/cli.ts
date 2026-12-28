@@ -1,8 +1,16 @@
-import { runBuild, runCapture, runDev, runGenerate } from "./commands";
+import {
+	runAiContextCommand,
+	runBuild,
+	runCapture,
+	runDev,
+	runGenerate,
+	runSchemaCommand,
+} from "./commands";
 import type { CaptureDisplayMode } from "./config";
 
 interface ParsedArgs {
 	readonly command?: string;
+	readonly positionals: readonly string[];
 	readonly device?: string;
 	readonly devices: readonly string[];
 	readonly developerKey?: string;
@@ -20,6 +28,7 @@ interface ParsedArgs {
 	readonly serve: boolean;
 	readonly noSource: boolean;
 	readonly keepAnnotations: boolean;
+	readonly pathOnly: boolean;
 }
 
 type StringFlagKey =
@@ -40,7 +49,9 @@ type BooleanFlagKey =
 	| "serve"
 	| "headless"
 	| "noSource"
-	| "keepAnnotations";
+	| "keepAnnotations"
+	| "pathOnly";
+
 type CommandHandler = (args: ParsedArgs) => Promise<unknown>;
 
 declare const __MONKEY_STORY_VERSION__: string | undefined;
@@ -57,11 +68,14 @@ Usage:
   monkey-story build [options]      Build standalone .prg for sideloading
   monkey-story generate [options]   Generate .monkey-story/ files only
   monkey-story capture [options]    Capture stories across manifest devices & build HTML report
+  monkey-story ai-context [options] Print bundled AI context reference (llms-full.md)
+  monkey-story schema [name] [opts] Print bundled JSON Schema (config | annotations)
 
 Options:
   -d, --device <id>                 Target Garmin device ID (e.g. venu3)
   -y, --key <path>                  Path to Garmin developer key (.der)
-  -o, --out <path>                  Output .prg path (build) or report dir (capture)
+  -o, --out <path>                  Output path (build .prg / capture report dir / ai-context / schema)
+  --path                            Print resolved file path instead of content (ai-context / schema)
   -v, --version                     Show version
   -h, --help                        Show help
 
@@ -75,7 +89,7 @@ Capture Options:
   --no-start-simulator              Do not auto-launch connectiq simulator
   --open                            Open generated HTML report in browser
   --serve                           Serve generated report over local HTTP server
-  -p, --port <port>                 Port for --serve (default: 4173) 
+  -p, --port <port>                 Port for --serve (default: 4173)
   --display <mode>                  Linux display mode: auto | gui | xvfb (default: auto)
   --headless                        Shorthand for --display xvfb (Linux headless capture)
   --no-source                       Omit .stories.mc source code from the generated HTML report
@@ -105,6 +119,7 @@ const BOOLEAN_FLAGS = {
 	"--headless": "headless",
 	"--no-source": "noSource",
 	"--keep-annotations": "keepAnnotations",
+	"--path": "pathOnly",
 } as const satisfies Record<string, BooleanFlagKey>;
 
 const isValueFlag = (token: string): token is keyof typeof VALUE_FLAGS =>
@@ -217,13 +232,15 @@ const parseTokens = (
 		return parseTokens(rest, { ...acc, command: head });
 	}
 
-	throw new Error(
-		`[monkey-story] Unexpected argument "${head}". Run "monkey-story --help" for usage.`,
-	);
+	return parseTokens(rest, {
+		...acc,
+		positionals: [...acc.positionals, head],
+	});
 };
 
 const parseArgs = (argv: readonly string[]): ParsedArgs =>
 	parseTokens(argv, {
+		positionals: [],
 		devices: [],
 		noStartSimulator: false,
 		open: false,
@@ -231,6 +248,7 @@ const parseArgs = (argv: readonly string[]): ParsedArgs =>
 		headless: false,
 		noSource: false,
 		keepAnnotations: false,
+		pathOnly: false,
 	});
 
 const parseDisplayMode = (
@@ -249,6 +267,17 @@ const parseDisplayMode = (
 	}
 	if (headless) return "xvfb";
 	return raw;
+};
+
+const assertNoExtraPositionals = (
+	positionals: readonly string[],
+	maxCount: number,
+): void => {
+	if (positionals.length > maxCount) {
+		throw new Error(
+			`[monkey-story] Unexpected argument "${positionals[maxCount]}". Run "monkey-story --help" for usage.`,
+		);
+	}
 };
 
 const handleHelp: CommandHandler = async () => {
@@ -286,6 +315,15 @@ const handleCapture: CommandHandler = async (args) => {
 	}
 };
 
+const handleAiContext: CommandHandler = async ({ out, pathOnly }) => {
+	runAiContextCommand({ out, pathOnly });
+};
+
+const handleSchema: CommandHandler = async ({ positionals, out, pathOnly }) => {
+	assertNoExtraPositionals(positionals, 1);
+	runSchemaCommand(positionals[0], { out, pathOnly });
+};
+
 const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
 	version: handleVersion,
 	help: handleHelp,
@@ -294,6 +332,8 @@ const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = {
 		runBuild({ device, developerKey, out }),
 	generate: ({ device, developerKey }) => runGenerate({ device, developerKey }),
 	capture: handleCapture,
+	"ai-context": handleAiContext,
+	schema: handleSchema,
 };
 
 const dispatch = (args: ParsedArgs): Promise<unknown> => {
@@ -305,6 +345,13 @@ const dispatch = (args: ParsedArgs): Promise<unknown> => {
 		throw new Error(
 			`[monkey-story] Unknown command "${args.command}". Run "monkey-story --help" for usage.`,
 		);
+	}
+	if (
+		args.command !== "schema" &&
+		args.command !== "help" &&
+		args.command !== "version"
+	) {
+		assertNoExtraPositionals(args.positionals, 0);
 	}
 	return handler(args);
 };

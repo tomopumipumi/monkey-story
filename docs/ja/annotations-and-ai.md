@@ -46,69 +46,71 @@ import type { AnnotationsDocument } from "monkey-story";
 
 ```json
 {
-  "$schema": "[https://unpkg.com/monkey-story/annotations.schema.json](https://unpkg.com/monkey-story/annotations.schema.json)",
-  "version": 1,
-  "generatedAt": "2026-12-28T12:00:00Z",
-  "summary": {
-    "title": "PR #42 Visual Review",
-    "status": "warn",
-    "description": "main ブランチとのピクセル差分および AI レイアウトチェック結果。",
-    "baseline": { "label": "main", "branch": "main", "commit": "a1b2c3d" },
-    "metrics": [
-      { "label": "Changed", "value": 2, "tone": "warn" },
-      { "label": "Max Diff", "value": 4.82, "unit": "%", "tone": "warn" }
-    ]
-  },
-  "sources": {
-    "vrt": { "label": "VRT", "kind": "vrt" },
-    "ai": { "label": "AI Reviewer", "kind": "ai", "model": "gemini-2.5-pro" }
-  },
-  "annotations": [
-    {
-      "id": "ai-fr745-000",
-      "source": "ai",
-      "target": {
-        "storyId": "Components/TodoCard::Active High Priority",
-        "device": "fr745"
-      },
-      "severity": "error",
-      "label": "タイトルが枠外にはみ出し",
-      "message": "フォント拡大により右端がクリップしています。",
-      "details": "フォントサイズを下げるか、`StoryTheme.truncateText` で省略表示してください。",
-      "tags": ["layout", "overflow"],
-      "metrics": [{ "label": "Diff", "value": 4.82, "unit": "%", "tone": "warn" }],
-      "images": {
-        "before": "vrt/before/fr745/000-components-todocard-active-high-priority.png",
-        "diff": "vrt/diff/fr745/000-components-todocard-active-high-priority.png"
-      },
-      "regions": [
-        {
-          "shape": "rect",
-          "units": "ratio",
-          "x": 0.15,
-          "y": 0.35,
-          "width": 0.7,
-          "height": 0.2,
-          "label": "はみ出し箇所"
-        }
-      ],
-      "codeLocation": {
-        "file": "source/components/TodoCard.stories.mc",
-        "line": 12,
-        "endLine": 18
-      }
-    }
-  ]
+	"$schema": "[https://unpkg.com/monkey-story/annotations.schema.json](https://unpkg.com/monkey-story/annotations.schema.json)",
+	"version": 1,
+	"generatedAt": "2026-12-28T12:00:00Z",
+	"summary": {
+		"title": "PR #42 Visual Review",
+		"status": "warn",
+		"description": "main ブランチとのピクセル差分および AI レイアウトチェック結果。",
+		"baseline": { "label": "main", "branch": "main", "commit": "a1b2c3d" },
+		"metrics": [
+			{ "label": "Changed", "value": 2, "tone": "warn" },
+			{ "label": "Max Diff", "value": 4.82, "unit": "%", "tone": "warn" }
+		]
+	},
+	"sources": {
+		"vrt": { "label": "VRT", "kind": "vrt" },
+		"ai": { "label": "AI Reviewer", "kind": "ai", "model": "gemini-2.5-pro" }
+	},
+	"annotations": [
+		{
+			"id": "ai-fr745-000",
+			"source": "ai",
+			"target": {
+				"storyId": "Components/TodoCard::Active High Priority",
+				"device": "fr745"
+			},
+			"severity": "error",
+			"label": "タイトルが枠外にはみ出し",
+			"message": "フォント拡大により右端がクリップしています。",
+			"details": "フォントサイズを下げるか、`StoryTheme.truncateText` で省略表示してください。",
+			"tags": ["layout", "overflow"],
+			"metrics": [
+				{ "label": "Diff", "value": 4.82, "unit": "%", "tone": "warn" }
+			],
+			"images": {
+				"before": "vrt/before/fr745/000-components-todocard-active-high-priority.png",
+				"diff": "vrt/diff/fr745/000-components-todocard-active-high-priority.png"
+			},
+			"regions": [
+				{
+					"shape": "rect",
+					"units": "ratio",
+					"x": 0.15,
+					"y": 0.35,
+					"width": 0.7,
+					"height": 0.2,
+					"label": "はみ出し箇所"
+				}
+			],
+			"codeLocation": {
+				"file": "source/components/TodoCard.stories.mc",
+				"line": 12,
+				"endLine": 18
+			}
+		}
+	]
 }
 ```
 
 ### 対象の指定（`annotations[].target`）
 
-| `target` | 適用範囲 |
-| --- | --- |
-| `{}` | レポート全体の注釈（サマリーバナー内に表示） |
-| `{ "storyId": "<stories[].id>" }` | 対象 Story の全デバイス共通 |
-| `{ "storyId": "<stories[].id>", "device": "<deviceId>" }` | 特定の Story × デバイスカード |
+| `target`                                                  | 適用範囲                                     |
+| --------------------------------------------------------- | -------------------------------------------- |
+| `{}`                                                      | レポート全体の注釈（サマリーバナー内に表示） |
+| `{ "storyId": "<stories[].id>" }`                         | 対象 Story の全デバイス共通                  |
+| `{ "storyId": "<stories[].id>", "device": "<deviceId>" }` | 特定の Story × デバイスカード                |
 
 > 注: `storyId` は `report.json` の `stories[].id` と一致させます（`folderPath` と `label` を `::` で結合した形式、例: `"Components/TodoCard::Active High"`）。
 
@@ -128,13 +130,28 @@ import type { AnnotationsDocument } from "monkey-story";
 
 ## VRT ツール & AI エージェントとの連携（`llms-full.md`）
 
-npm パッケージには、Story の書き方・設定・CLI・`report.json`・`annotations.json` の仕様を 1 ファイルにまとめた **`node_modules/monkey-story/llms-full.md`** が同梱されています。
+npm パッケージには、Story の書き方・設定・CLI・`report.json`・`annotations.json` の仕様を 1 ファイルにまとめた `llms-full.md` と `annotations.schema.json` が同梱されています。
+
+### コンテキストとスキーマの取得方法
+
+- **`devDependencies` にインストール済みの場合**: `node_modules/monkey-story/llms-full.md` と `node_modules/monkey-story/annotations.schema.json` を直接参照できます。
+- **`npx` 経由で実行している場合（`node_modules` が手元にない場合）**: CLI コマンドから実行中バージョンと一致するファイルをそのまま出力・保存できます。
+
+  ```bash
+  npx monkey-story ai-context
+  npx monkey-story schema annotations
+  # ファイルとして書き出す場合:
+  npx monkey-story ai-context -o .monkey-story/llms-full.md
+  npx monkey-story schema annotations -o .monkey-story/annotations.schema.json
+  ```
+
+- **CDN 経由**: `https://unpkg.com/monkey-story/llms-full.md` および `https://unpkg.com/monkey-story/annotations.schema.json` からも参照できます。
 
 ### おすすめのワークフロー（VRT → AI）
 
 複数機種を撮影するプロジェクトでは、まずローカルの VRT ツールで差分のある画像だけを抽出し、引っかかった画像だけを AI エージェントに渡すとトークン消費を抑えられます。
 
-1. 任意の VRT ツールで 2 つのキャプチャ結果を比較する（例: `reg-cli`）
+1. 任意の VRT ツールで 2 つのキャプチャ結果を比較する（例: `reg-cli`。Windows でもパス区切りには `/` を使用してください）
 
    ```bash
    npx reg-cli \
@@ -147,13 +164,13 @@ npm パッケージには、Story の書き方・設定・CLI・`report.json`・
 2. AI エージェントへ `llms-full.md` と `annotations.schema.json`、VRT の出力先を伝えて実行する
 
    ```text
-   まず node_modules/monkey-story/llms-full.md と node_modules/monkey-story/annotations.schema.json を読んでください。
+   まず `npx monkey-story ai-context` と `npx monkey-story schema annotations` を実行して仕様を確認してください（devDependencies にある場合は node_modules/monkey-story/ 配下を直接参照）。
    その上で .monkey-story-after/report/vrt/reg.json の failedItems（まずは fr745 のみ）を確認し、images.diff・regions・codeLocation を含めた .monkey-story-after/report/annotations.json を出力してください。
    ```
 
 3. レポートを HTTP 経由（`npx monkey-story capture --serve` 等）で開くと、レビュー結果・差分タブ・領域枠がそのまま確認できます。
 
-> ヒント: アプリ側のリポジトリで `AGENTS.md`・`GEMINI.md`・`CLAUDE.md` などを使っている場合は、`node_modules/monkey-story/llms-full.md` を参照する旨を 1 行書いておくと、毎回パスを指定しなくても自動で前提を読み込ませられます。
+> ヒント: アプリ側のリポジトリで `AGENTS.md`・`GEMINI.md`・`CLAUDE.md` などを使っている場合は、`node_modules/monkey-story/llms-full.md`（または `npx monkey-story ai-context`）を参照する旨を 1 行書いておくと、毎回指示しなくても自動で前提を読み込ませられます。
 
 ## 関連ページ
 

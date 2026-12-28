@@ -75,12 +75,47 @@ npx monkey-story capture [options]
 | `--display <mode>`     | Linux display mode: `auto`, `gui`, or `xvfb` (default: `auto`)                                        |
 | `--headless`           | Shorthand for `--display xvfb` (Linux headless capture)                                               |
 | `--no-source`          | Omit `.stories.mc` source code from the HTML report                                                   |
-| `--keep-annotations` | Preserve existing `annotations.json` in the report directory across capture runs |
+| `--keep-annotations`   | Preserve existing `annotations.json` in the report directory across capture runs                      |
 
 #### Simulator Lifecycle & Exit Code
 
 - **Clean restart & automatic shutdown**: Unless `--no-start-simulator` is passed, `capture` automatically stops any already-running Connect IQ simulator before launching a clean instance in the selected display mode (`gui` or `xvfb`), and shuts the simulator down once capture completes (before starting the `--serve` report server).
 - **Exit code**: If any target device fails with `build_failed` or `runtime_failed`, the command still writes the report and exits with status code `1`.
+
+---
+
+### `monkey-story ai-context`
+
+Prints or exports the bundled AI context reference (`llms-full.md`) matching the active `monkey-story` version. Useful when running via `npx` without a local `node_modules/monkey-story/` install.
+
+```bash
+npx monkey-story ai-context [-o <path>] [--path]
+```
+
+| Option | Description |
+| --- | --- |
+| `-o, --out <path>` | Write `llms-full.md` to the specified file path instead of stdout |
+| `--path` | Print the resolved absolute path of the bundled `llms-full.md` |
+
+---
+
+### `monkey-story schema`
+
+Prints or exports the bundled JSON Schemas (`monkey-story.schema.json` or `annotations.schema.json`). Running without a schema name lists all available targets.
+
+```bash
+npx monkey-story schema [config|annotations] [-o <path>] [--path]
+```
+
+| Target | Bundled File |
+| --- | --- |
+| `config` | `monkey-story.schema.json` |
+| `annotations` | `annotations.schema.json` |
+
+| Option | Description |
+| --- | --- |
+| `-o, --out <path>` | Write the schema JSON to the specified file path instead of stdout |
+| `--path` | Print the resolved absolute path of the bundled schema file |
 
 ## HTML Report Features
 
