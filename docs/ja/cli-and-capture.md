@@ -92,10 +92,10 @@ npx monkey-story capture [options]
 npx monkey-story ai-context [-o <path>] [--path]
 ```
 
-| オプション | 説明 |
-| --- | --- |
+| オプション         | 説明                                                   |
+| ------------------ | ------------------------------------------------------ |
 | `-o, --out <path>` | 標準出力の代わりに指定パスへ `llms-full.md` を書き出す |
-| `--path` | 同梱されている `llms-full.md` の絶対パスのみを表示する |
+| `--path`           | 同梱されている `llms-full.md` の絶対パスのみを表示する |
 
 ---
 
@@ -107,15 +107,15 @@ npx monkey-story ai-context [-o <path>] [--path]
 npx monkey-story schema [config|annotations] [-o <path>] [--path]
 ```
 
-| 指定名 | 対象ファイル |
-| --- | --- |
-| `config` | `monkey-story.schema.json` |
-| `annotations` | `annotations.schema.json` |
+| 指定名        | 対象ファイル               |
+| ------------- | -------------------------- |
+| `config`      | `monkey-story.schema.json` |
+| `annotations` | `annotations.schema.json`  |
 
-| オプション | 説明 |
-| --- | --- |
-| `-o, --out <path>` | 標準出力の代わりに指定パスへスキーマ JSON を書き出す |
-| `--path` | 同梱されているスキーマファイルの絶対パスのみを表示する |
+| オプション         | 説明                                                   |
+| ------------------ | ------------------------------------------------------ |
+| `-o, --out <path>` | 標準出力の代わりに指定パスへスキーマ JSON を書き出す   |
+| `--path`           | 同梱されているスキーマファイルの絶対パスのみを表示する |
 
 ## HTML レポートの機能
 

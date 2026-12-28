@@ -18,11 +18,11 @@ Data Field / Watch Face / Widget などのプロジェクトでもコンポー�
 
 ## できること
 
-| コマンド                | 概要                                                                                |
-| ----------------------- | ----------------------------------------------------------------------------------- |
-| `monkey-story dev`      | シミュレーターを起動し、ファイル変更を監視して自動ビルド・再起動                    |
-| `monkey-story capture`  | 複数デバイスで全 Story を自動撮影し、比較・ソース確認・結果可視化対応のレポート生成 |
-| `monkey-story build`    | 実機サイドロード用の `.prg` をビルド                                                |
-| `monkey-story generate` | `.monkey-story/` 配下の自動生成ファイルのみ出力                                     |
+| コマンド                  | 概要                                                                                |
+| ------------------------- | ----------------------------------------------------------------------------------- |
+| `monkey-story dev`        | シミュレーターを起動し、ファイル変更を監視して自動ビルド・再起動                    |
+| `monkey-story capture`    | 複数デバイスで全 Story を自動撮影し、比較・ソース確認・結果可視化対応のレポート生成 |
+| `monkey-story build`      | 実機サイドロード用の `.prg` をビルド                                                |
+| `monkey-story generate`   | `.monkey-story/` 配下の自動生成ファイルのみ出力                                     |
 | `monkey-story ai-context` | 同梱の AI 向けコンテキスト（`llms-full.md`）を出力・保存                            |
 | `monkey-story schema`     | 同梱の JSON Schema（`config` / `annotations`）を出力・保存                          |

@@ -92,10 +92,10 @@ Prints or exports the bundled AI context reference (`llms-full.md`) matching the
 npx monkey-story ai-context [-o <path>] [--path]
 ```
 
-| Option | Description |
-| --- | --- |
+| Option             | Description                                                       |
+| ------------------ | ----------------------------------------------------------------- |
 | `-o, --out <path>` | Write `llms-full.md` to the specified file path instead of stdout |
-| `--path` | Print the resolved absolute path of the bundled `llms-full.md` |
+| `--path`           | Print the resolved absolute path of the bundled `llms-full.md`    |
 
 ---
 
@@ -107,15 +107,15 @@ Prints or exports the bundled JSON Schemas (`monkey-story.schema.json` or `annot
 npx monkey-story schema [config|annotations] [-o <path>] [--path]
 ```
 
-| Target | Bundled File |
-| --- | --- |
-| `config` | `monkey-story.schema.json` |
-| `annotations` | `annotations.schema.json` |
+| Target        | Bundled File               |
+| ------------- | -------------------------- |
+| `config`      | `monkey-story.schema.json` |
+| `annotations` | `annotations.schema.json`  |
 
-| Option | Description |
-| --- | --- |
+| Option             | Description                                                        |
+| ------------------ | ------------------------------------------------------------------ |
 | `-o, --out <path>` | Write the schema JSON to the specified file path instead of stdout |
-| `--path` | Print the resolved absolute path of the bundled schema file |
+| `--path`           | Print the resolved absolute path of the bundled schema file        |
 
 ## HTML Report Features
 
