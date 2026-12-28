@@ -1,4 +1,3 @@
-<!-- sidebar-tree-row.html -->
 @let current = row();
 @if (current.kind === 'folder') {
   <button
@@ -18,6 +17,16 @@
       >
         <span class="error-dot" aria-hidden="true"></span>
         {{ current.errorCount }}
+      </span>
+    }
+    @if (current.annotationCount > 0 && current.annotationSeverity; as sev) {
+      <span
+        class="tree-ann-badge"
+        [class]="'tree-ann-badge sev-' + sev"
+        [title]="i18n.t('sidebar.folderAnnotationCount', { count: current.annotationCount })"
+      >
+        <span class="ann-dot-sm" aria-hidden="true"></span>
+        {{ current.annotationCount }}
       </span>
     }
     <span class="tree-count">{{ current.count }}</span>
@@ -44,6 +53,16 @@
       >
         <span class="error-dot" aria-hidden="true"></span>
         {{ current.errorCount }}
+      </span>
+    }
+    @if (current.annotationCount > 0 && current.annotationSeverity; as sev) {
+      <span
+        class="tree-ann-badge"
+        [class]="'tree-ann-badge sev-' + sev"
+        [title]="i18n.t('sidebar.storyAnnotationCount', { count: current.annotationCount })"
+      >
+        <span class="ann-dot-sm" aria-hidden="true"></span>
+        {{ current.annotationCount }}
       </span>
     }
   </button>

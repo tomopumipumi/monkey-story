@@ -7,6 +7,7 @@ import {
 	type TypecheckLevel,
 } from "../config";
 import {
+	ANNOTATIONS_FILENAME,
 	buildStorySourceIndex,
 	buildStoryTree,
 	type CaptureReportData,
@@ -36,6 +37,7 @@ export interface CaptureCommandOptions {
 	readonly port?: number;
 	readonly display?: CaptureDisplayMode;
 	readonly includeSource?: boolean;
+	readonly keepAnnotations?: boolean;
 }
 
 export interface RunCaptureCliOptions {
@@ -55,6 +57,7 @@ export interface RunCaptureCliOptions {
 	readonly port?: number;
 	readonly display?: CaptureDisplayMode;
 	readonly includeSource?: boolean;
+	readonly keepAnnotations?: boolean;
 }
 
 export interface CaptureCommandResult {
@@ -238,7 +241,21 @@ export const runCaptureCommand = async (
 		onProgress: (msg) => console.log(msg),
 	});
 
-	const htmlPath = writeCaptureReport(reportDir, reportData);
+	const keepAnnotations =
+		options.keepAnnotations ?? config.capture.keepAnnotations;
+	const annotationsPath = path.join(reportDir, ANNOTATIONS_FILENAME);
+	const hadAnnotations = fs.existsSync(annotationsPath);
+
+	const htmlPath = writeCaptureReport(reportDir, reportData, {
+		keepAnnotations,
+	});
+	if (hadAnnotations) {
+		console.log(
+			keepAnnotations
+				? `[monkey-story] Preserved existing ${ANNOTATIONS_FILENAME} (--keep-annotations).`
+				: `[monkey-story] Removed stale ${ANNOTATIONS_FILENAME} (use --keep-annotations to preserve).`,
+		);
+	}
 	printSummary(reportData, htmlPath);
 
 	const shouldServe = options.serve === true || options.port !== undefined;
@@ -297,5 +314,6 @@ export const runCapture = async (
 		port: cliOptions.port,
 		display: cliOptions.display,
 		includeSource: cliOptions.includeSource,
+		keepAnnotations: cliOptions.keepAnnotations,
 	});
 };

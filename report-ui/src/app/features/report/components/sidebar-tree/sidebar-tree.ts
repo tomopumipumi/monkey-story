@@ -1,5 +1,6 @@
 import { Component, inject, input, output, signal } from '@angular/core';
 import { I18nStore } from '../../../../shared/i18n/i18n.store';
+import type { AnnotationSeverity } from '../../../../shared/models/annotations.model';
 import { EmptyState } from '../../../../shared/ui/empty-state/empty-state';
 import type { TreeRow } from '../../data/folder-tree.data';
 import { SidebarSearchBar } from './sidebar-search-bar/sidebar-search-bar';
@@ -18,6 +19,15 @@ export class SidebarTree {
   readonly storyCount = input.required<number>();
   readonly errorStoryCount = input<number>(0);
   readonly errorsOnly = input<boolean>(false);
+  readonly hasAnnotations = input<boolean>(false);
+  readonly annotatedStoryCount = input<number>(0);
+  readonly annotatedOnly = input<boolean>(false);
+  readonly severityFilter = input<AnnotationSeverity | 'all'>('all');
+  readonly sourceFilter = input<string | 'all'>('all');
+  readonly tagFilter = input<string | 'all'>('all');
+  readonly availableSources = input<readonly string[]>([]);
+  readonly availableTags = input<readonly string[]>([]);
+  readonly isAnnotationFilterActive = input<boolean>(false);
   readonly search = input.required<string>();
   readonly rows = input.required<readonly TreeRow[]>();
   readonly selectedStoryId = input<string | null>(null);
@@ -25,6 +35,11 @@ export class SidebarTree {
 
   readonly searchChange = output<string>();
   readonly toggleErrorsOnly = output<void>();
+  readonly toggleAnnotatedOnly = output<void>();
+  readonly severityFilterChange = output<AnnotationSeverity | 'all'>();
+  readonly sourceFilterChange = output<string | 'all'>();
+  readonly tagFilterChange = output<string | 'all'>();
+  readonly resetAnnotationFilters = output<void>();
   readonly toggleFolder = output<string>();
   readonly selectStory = output<string>();
   readonly expandAll = output<void>();

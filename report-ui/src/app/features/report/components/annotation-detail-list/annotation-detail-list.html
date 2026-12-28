@@ -1,0 +1,176 @@
+@if (annotations().length > 0) {
+  <section class="ann-section" aria-label="Annotations">
+    <h3 class="ann-heading">
+      {{ title() ?? i18n.t('annotations.sectionTitle', { count: annotations().length }) }}
+    </h3>
+
+    <div class="ann-list">
+      @for (ann of annotations(); track ann.id ?? $index) {
+        <article class="ann-card" [class]="'ann-card sev-' + ann.severity">
+          <div class="ann-card-head">
+            <div class="ann-head-left">
+              <app-status-badge
+                [label]="severityLabel(ann.severity)"
+                [tone]="severityTone(ann.severity)"
+              />
+              <strong class="ann-label">{{ ann.label }}</strong>
+              <span class="ann-source">{{ getSourceLabel(ann.source) }}</span>
+            </div>
+
+            <div class="ann-head-right">
+              @if (ann.target.device; as devId) {
+                @if (allowDeviceSelect()) {
+                  <button
+                    type="button"
+                    class="device-pill clickable"
+                    (click)="selectDevice.emit(devId)"
+                  >
+                    {{ devId }}
+                  </button>
+                } @else {
+                  <span class="device-pill">{{ devId }}</span>
+                }
+              } @else if (ann.target.storyId) {
+                <span class="device-pill">{{ i18n.t('annotations.allDevices') }}</span>
+              } @else {
+                <span class="device-pill">{{ i18n.t('annotations.reportScope') }}</span>
+              }
+            </div>
+          </div>
+
+          @if (ann.message; as msg) {
+            <p class="ann-message">{{ msg }}</p>
+          }
+
+          @if (ann.details; as details) {
+            <div class="ann-details">
+              @for (block of parseDetails(details); track $index) {
+                @switch (block.kind) {
+                  @case ('paragraph') {
+                    <p class="md-p">
+                      @for (part of block.parts; track $index) {
+                        @switch (part.kind) {
+                          @case ('strong') {
+                            <strong>{{ part.text }}</strong>
+                          }
+                          @case ('code') {
+                            <code class="md-code">{{ part.text }}</code>
+                          }
+                          @case ('link') {
+                            <a
+                              class="md-link"
+                              [href]="part.url"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {{ part.label }}
+                            </a>
+                          }
+                          @default {
+                            {{ part.text }}
+                          }
+                        }
+                      }
+                    </p>
+                  }
+                  @case ('list') {
+                    <ul class="md-list">
+                      @for (item of block.items; track $index) {
+                        <li>
+                          @for (part of item; track $index) {
+                            @switch (part.kind) {
+                              @case ('strong') {
+                                <strong>{{ part.text }}</strong>
+                              }
+                              @case ('code') {
+                                <code class="md-code">{{ part.text }}</code>
+                              }
+                              @case ('link') {
+                                <a
+                                  class="md-link"
+                                  [href]="part.url"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                >
+                                  {{ part.label }}
+                                </a>
+                              }
+                              @default {
+                                {{ part.text }}
+                              }
+                            }
+                          }
+                        </li>
+                      }
+                    </ul>
+                  }
+                  @case ('codeblock') {
+                    <pre class="md-pre"><code>{{ block.text }}</code></pre>
+                  }
+                }
+              }
+            </div>
+          }
+
+          @if (ann.metrics && ann.metrics.length > 0) {
+            <div class="ann-metrics">
+              @for (m of ann.metrics; track $index) {
+                <span class="ann-metric" [class]="'ann-metric tone-' + metricTone(m.tone)">
+                  <span class="ann-metric-label">{{ m.label }}:</span>
+                  <strong>{{ formatMetric(m) }}</strong>
+                </span>
+              }
+            </div>
+          }
+
+          @if (ann.codeLocation; as loc) {
+            <div class="ann-code-loc">
+              @if (canJumpToCode(loc)) {
+                <button
+                  type="button"
+                  class="code-loc-btn"
+                  [title]="i18n.t('annotations.jumpToCode')"
+                  (click)="jumpToCode.emit(loc)"
+                >
+                  <code>{{ formatCodeLocation(loc) }}</code>
+                </button>
+              } @else {
+                <span class="code-loc-static">
+                  <code>{{ formatCodeLocation(loc) }}</code>
+                </span>
+              }
+            </div>
+          }
+
+          @if ((ann.tags && ann.tags.length > 0) || (ann.links && ann.links.length > 0)) {
+            <div class="ann-footer">
+              @if (ann.tags && ann.tags.length > 0) {
+                <div class="ann-tags">
+                  @for (tag of ann.tags; track tag) {
+                    <span class="ann-tag">#{{ tag }}</span>
+                  }
+                </div>
+              }
+              @if (ann.links && ann.links.length > 0) {
+                <div class="ann-links">
+                  @for (link of ann.links; track $index) {
+                    @if (isSafeUrl(link.url)) {
+                      <a
+                        class="md-link"
+                        [href]="link.url"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {{ link.label }} ↗
+                      </a>
+                    }
+                  }
+                </div>
+              }
+            </div>
+          }
+        </article>
+      }
+    </div>
+  </section>
+}

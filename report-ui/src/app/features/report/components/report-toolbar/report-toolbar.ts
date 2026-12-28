@@ -36,6 +36,7 @@ export class ReportToolbar {
   readonly bgMode = input.required<StageBgMode>();
   readonly hasSources = input<boolean>(false);
   readonly showSource = input<boolean>(false);
+  readonly hasAnnotations = input<boolean>(false);
   readonly sidebarOpen = input<boolean>(true);
 
   readonly viewModeChange = output<ViewMode>();
@@ -47,6 +48,8 @@ export class ReportToolbar {
   readonly bgModeChange = output<StageBgMode>();
   readonly toggleSource = output<void>();
   readonly toggleSidebar = output<void>();
+  readonly loadAnnotationsFile = output<string>();
+  readonly clearAnnotations = output<void>();
 
   protected readonly i18n = inject(I18nStore);
 
@@ -54,4 +57,17 @@ export class ReportToolbar {
     { value: 'all', label: this.i18n.t('toolbar.modeAll') },
     { value: 'single', label: this.i18n.t('toolbar.modeSingle') },
   ]);
+
+  protected async onAnnotationsFileSelected(event: Event): Promise<void> {
+    const inputEl = event.target as HTMLInputElement;
+    const file = inputEl.files?.[0];
+    if (!file) return;
+
+    try {
+      const text = await file.text();
+      this.loadAnnotationsFile.emit(text);
+    } finally {
+      inputEl.value = '';
+    }
+  }
 }

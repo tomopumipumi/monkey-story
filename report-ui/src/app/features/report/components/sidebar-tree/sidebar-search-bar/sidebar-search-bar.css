@@ -83,3 +83,52 @@
   color: var(--text);
   background: var(--surface-hover);
 }
+
+.ann-filter-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ann-toggle:hover {
+  border-color: rgba(56, 189, 248, 0.5);
+}
+
+.ann-toggle.active {
+  background: var(--accent-soft);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: var(--accent);
+}
+
+.ann-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.ann-filter-selects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.filter-select {
+  flex: 1 1 88px;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 5px;
+  padding: 3px 6px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.filter-select:hover,
+.filter-select:focus {
+  border-color: var(--accent);
+  outline: none;
+}

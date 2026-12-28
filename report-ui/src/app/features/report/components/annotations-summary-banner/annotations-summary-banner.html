@@ -1,0 +1,85 @@
+@if (summary() || reportAnnotations().length > 0) {
+  <section class="summary-banner" aria-label="Annotations summary">
+    <div class="summary-head">
+      <div class="summary-title-group">
+        <strong class="summary-title">
+          {{ summary()?.title || i18n.t('annotations.summaryDefaultTitle') }}
+        </strong>
+        @if (summary()?.status) {
+          <app-status-badge [label]="statusLabel()" [tone]="statusTone()" />
+        }
+        @if (baselineText(); as base) {
+          <span class="summary-baseline">
+            {{ i18n.t('annotations.baseline') }}:
+            @if (summary()?.baseline?.url; as baseUrl) {
+              @if (isSafeUrl(baseUrl)) {
+                <a [href]="baseUrl" target="_blank" rel="noopener noreferrer">{{ base }}</a>
+              } @else {
+                <span>{{ base }}</span>
+              }
+            } @else {
+              <span>{{ base }}</span>
+            }
+          </span>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="collapse-btn"
+        [attr.aria-expanded]="!collapsed()"
+        [attr.aria-label]="
+          collapsed() ? i18n.t('annotations.expandSummary') : i18n.t('annotations.collapseSummary')
+        "
+        (click)="toggleCollapsed()"
+      >
+        {{ collapsed() ? '+' : '−' }}
+      </button>
+    </div>
+
+    @if (!collapsed()) {
+      @if (summary()?.description; as desc) {
+        <p class="summary-desc">{{ desc }}</p>
+      }
+
+      @if (summary()?.metrics; as metrics) {
+        @if (metrics.length > 0) {
+          <div class="summary-metrics">
+            @for (m of metrics; track $index) {
+              <div class="metric-chip" [class]="'metric-chip tone-' + metricTone(m.tone)">
+                <span class="metric-label">{{ m.label }}</span>
+                <strong class="metric-value">{{ formatMetric(m) }}</strong>
+              </div>
+            }
+          </div>
+        }
+      }
+
+      @if (summary()?.links; as links) {
+        @if (links.length > 0) {
+          <div class="summary-links">
+            @for (link of links; track $index) {
+              @if (isSafeUrl(link.url)) {
+                <a class="summary-link" [href]="link.url" target="_blank" rel="noopener noreferrer">
+                  {{ link.label }} ↗
+                </a>
+              }
+            }
+          </div>
+        }
+      }
+
+      @if (reportAnnotations().length > 0) {
+        <div class="summary-notes">
+          <app-annotation-detail-list
+            [title]="i18n.t('annotations.reportNotes', { count: reportAnnotations().length })"
+            [annotations]="reportAnnotations()"
+            [sources]="sources()"
+            [availableSourceFiles]="availableSourceFiles()"
+            (jumpToCode)="jumpToCode.emit($event)"
+          />
+        </div>
+      }
+    }
+  </section>
+}

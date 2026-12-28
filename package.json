@@ -12,7 +12,9 @@
 	"files": [
 		"dist",
 		"templates",
-		"monkey-story.schema.json"
+		"monkey-story.schema.json",
+		"annotations.schema.json",
+		"llms-full.md"
 	],
 	"engines": {
 		"node": ">=20"

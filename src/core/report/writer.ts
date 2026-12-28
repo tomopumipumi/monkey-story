@@ -1,10 +1,16 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { CaptureReportData } from "../capture";
+import { ANNOTATIONS_FILENAME } from "./annotations";
 import {
 	injectReportDataIntoTemplate,
 	resolveReportTemplatePath,
 } from "./template";
+
+export interface WriteCaptureReportOptions {
+	readonly templatePath?: string;
+	readonly keepAnnotations?: boolean;
+}
 
 export const generateCaptureReportHtml = (
 	data: CaptureReportData,
@@ -17,13 +23,23 @@ export const generateCaptureReportHtml = (
 export const writeCaptureReport = (
 	reportDir: string,
 	data: CaptureReportData,
-	templatePath?: string,
+	templatePathOrOptions?: string | WriteCaptureReportOptions,
 ): string => {
+	const options: WriteCaptureReportOptions =
+		typeof templatePathOrOptions === "string"
+			? { templatePath: templatePathOrOptions }
+			: (templatePathOrOptions ?? {});
+
 	fs.mkdirSync(reportDir, { recursive: true });
+
+	if (options.keepAnnotations !== true) {
+		fs.rmSync(path.join(reportDir, ANNOTATIONS_FILENAME), { force: true });
+	}
+
 	const htmlPath = path.join(reportDir, "index.html");
 	fs.writeFileSync(
 		htmlPath,
-		generateCaptureReportHtml(data, templatePath),
+		generateCaptureReportHtml(data, options.templatePath),
 		"utf-8",
 	);
 	fs.writeFileSync(

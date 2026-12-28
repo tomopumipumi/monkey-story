@@ -24,3 +24,13 @@
   background: var(--surface-hover);
   color: var(--muted);
 }
+
+.warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.info {
+  background: var(--accent-soft);
+  color: var(--accent);
+}

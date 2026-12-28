@@ -8,6 +8,7 @@ const MIME_TYPES: Readonly<Record<string, string>> = {
 	".png": "image/png",
 	".jpg": "image/jpeg",
 	".jpeg": "image/jpeg",
+	".webp": "image/webp",
 	".svg": "image/svg+xml",
 	".css": "text/css; charset=utf-8",
 	".js": "text/javascript; charset=utf-8",

@@ -69,5 +69,35 @@
     }
 
     <app-toolbar-preferences [bgMode]="bgMode()" (bgModeChange)="bgModeChange.emit($event)" />
+
+    <input
+      #annotationsFileInput
+      type="file"
+      accept=".json,application/json"
+      class="sr-only-file"
+      (change)="onAnnotationsFileSelected($event)"
+    />
+    <div class="ann-btn-group">
+      <button
+        class="btn"
+        [class.active]="hasAnnotations()"
+        type="button"
+        [title]="i18n.t('toolbar.loadAnnotationsTitle')"
+        (click)="annotationsFileInput.click()"
+      >
+        {{ i18n.t('toolbar.loadAnnotations') }}
+      </button>
+      @if (hasAnnotations()) {
+        <button
+          class="btn btn-icon-clear"
+          type="button"
+          [attr.aria-label]="i18n.t('toolbar.clearAnnotationsTitle')"
+          [title]="i18n.t('toolbar.clearAnnotationsTitle')"
+          (click)="clearAnnotations.emit()"
+        >
+          &times;
+        </button>
+      }
+    </div>
   </div>
 </header>

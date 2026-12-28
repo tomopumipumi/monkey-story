@@ -19,6 +19,7 @@ export interface CaptureConfig {
 	readonly timeoutMs?: number;
 	readonly reportDir?: string;
 	readonly includeSource?: boolean;
+	readonly keepAnnotations?: boolean;
 }
 
 export interface ResolvedCaptureConfig {
@@ -29,6 +30,7 @@ export interface ResolvedCaptureConfig {
 	readonly timeoutMs?: number;
 	readonly reportDir?: string;
 	readonly includeSource: boolean;
+	readonly keepAnnotations: boolean;
 }
 
 export type TypecheckLevel = 0 | 1 | 2 | 3;

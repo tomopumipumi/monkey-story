@@ -19,6 +19,7 @@ interface ParsedArgs {
 	readonly port?: string;
 	readonly serve: boolean;
 	readonly noSource: boolean;
+	readonly keepAnnotations: boolean;
 }
 
 type StringFlagKey =
@@ -34,7 +35,12 @@ type StringFlagKey =
 	| "port";
 
 type BooleanFlagKey =
-	"noStartSimulator" | "open" | "serve" | "headless" | "noSource";
+	| "noStartSimulator"
+	| "open"
+	| "serve"
+	| "headless"
+	| "noSource"
+	| "keepAnnotations";
 type CommandHandler = (args: ParsedArgs) => Promise<unknown>;
 
 declare const __MONKEY_STORY_VERSION__: string | undefined;
@@ -72,7 +78,8 @@ Capture Options:
   -p, --port <port>                 Port for --serve (default: 4173) 
   --display <mode>                  Linux display mode: auto | gui | xvfb (default: auto)
   --headless                        Shorthand for --display xvfb (Linux headless capture)
-  --no-source                       Omit .stories.mc source code from the generated HTML report`;
+  --no-source                       Omit .stories.mc source code from the generated HTML report
+  --keep-annotations                Preserve existing annotations.json in the report directory`;
 
 const VALUE_FLAGS = {
 	"--device": "device",
@@ -97,6 +104,7 @@ const BOOLEAN_FLAGS = {
 	"--serve": "serve",
 	"--headless": "headless",
 	"--no-source": "noSource",
+	"--keep-annotations": "keepAnnotations",
 } as const satisfies Record<string, BooleanFlagKey>;
 
 const isValueFlag = (token: string): token is keyof typeof VALUE_FLAGS =>
@@ -222,6 +230,7 @@ const parseArgs = (argv: readonly string[]): ParsedArgs =>
 		serve: false,
 		headless: false,
 		noSource: false,
+		keepAnnotations: false,
 	});
 
 const parseDisplayMode = (
@@ -269,6 +278,7 @@ const handleCapture: CommandHandler = async (args) => {
 		serve: args.serve,
 		port: parsePositiveInt(args.port, "--port"),
 		includeSource: args.noSource ? false : undefined,
+		keepAnnotations: args.keepAnnotations ? true : undefined,
 	});
 
 	if (result.hasFailures) {

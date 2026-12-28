@@ -1,4 +1,6 @@
+import type { AnnotationSeverity } from '../../../shared/models/annotations.model';
 import type { CapturedStoryItem } from '../../../shared/models/report.model';
+import { pickHigherSeverity, type StoryAnnotationSummary } from './annotations.data';
 
 export interface FolderTreeNode {
   readonly name: string;
@@ -7,6 +9,8 @@ export interface FolderTreeNode {
   readonly stories: readonly CapturedStoryItem[];
   readonly totalStoryCount: number;
   readonly errorStoryCount: number;
+  readonly annotatedStoryCount: number;
+  readonly worstAnnotationSeverity?: AnnotationSeverity;
 }
 
 export type TreeRow =
@@ -19,6 +23,8 @@ export type TreeRow =
       readonly isOpen: boolean;
       readonly count: number;
       readonly errorCount: number;
+      readonly annotationCount: number;
+      readonly annotationSeverity?: AnnotationSeverity;
     }
   | {
       readonly kind: 'story';
@@ -26,6 +32,8 @@ export type TreeRow =
       readonly story: CapturedStoryItem;
       readonly depth: number;
       readonly errorCount: number;
+      readonly annotationCount: number;
+      readonly annotationSeverity?: AnnotationSeverity;
     };
 
 interface MutableFolderNode {
@@ -36,18 +44,36 @@ interface MutableFolderNode {
 }
 
 const EMPTY_ERROR_COUNTS: ReadonlyMap<string, number> = new Map();
+const EMPTY_ANNOTATION_SUMMARIES: ReadonlyMap<string, StoryAnnotationSummary> = new Map();
 
 const freezeNode = (
   node: MutableFolderNode,
   storyErrorCounts: ReadonlyMap<string, number>,
+  storyAnnotations: ReadonlyMap<string, StoryAnnotationSummary>,
 ): FolderTreeNode => {
   const folders = [...node.folders.values()]
     .sort((a, b) => a.name.localeCompare(b.name, 'en'))
-    .map((child) => freezeNode(child, storyErrorCounts));
+    .map((child) => freezeNode(child, storyErrorCounts, storyAnnotations));
 
   const childCount = folders.reduce((sum, f) => sum + f.totalStoryCount, 0);
   const ownErrorStories = node.stories.filter((s) => (storyErrorCounts.get(s.id) ?? 0) > 0).length;
   const childErrorStories = folders.reduce((sum, f) => sum + f.errorStoryCount, 0);
+
+  let ownAnnotatedStories = 0;
+  let worstSeverity: AnnotationSeverity | undefined;
+  for (const story of node.stories) {
+    const summary = storyAnnotations.get(story.id);
+    if (summary && summary.count > 0) {
+      ownAnnotatedStories += 1;
+      worstSeverity = pickHigherSeverity(worstSeverity, summary.worstSeverity);
+    }
+  }
+
+  let childAnnotatedStories = 0;
+  for (const folder of folders) {
+    childAnnotatedStories += folder.annotatedStoryCount;
+    worstSeverity = pickHigherSeverity(worstSeverity, folder.worstAnnotationSeverity);
+  }
 
   return {
     name: node.name,
@@ -56,12 +82,15 @@ const freezeNode = (
     stories: [...node.stories],
     totalStoryCount: node.stories.length + childCount,
     errorStoryCount: ownErrorStories + childErrorStories,
+    annotatedStoryCount: ownAnnotatedStories + childAnnotatedStories,
+    worstAnnotationSeverity: worstSeverity,
   };
 };
 
 export const buildFolderTree = (
   stories: readonly CapturedStoryItem[],
   storyErrorCounts: ReadonlyMap<string, number> = EMPTY_ERROR_COUNTS,
+  storyAnnotations: ReadonlyMap<string, StoryAnnotationSummary> = EMPTY_ANNOTATION_SUMMARIES,
 ): FolderTreeNode => {
   const root: MutableFolderNode = {
     name: '',
@@ -88,7 +117,7 @@ export const buildFolderTree = (
     current.stories.push(story);
   }
 
-  return freezeNode(root, storyErrorCounts);
+  return freezeNode(root, storyErrorCounts, storyAnnotations);
 };
 
 export const collectAllFolderPaths = (node: FolderTreeNode): readonly string[] => [
@@ -101,6 +130,7 @@ export const flattenTreeRows = (
   collapsedFolders: ReadonlySet<string>,
   forceOpen: boolean,
   storyErrorCounts: ReadonlyMap<string, number> = EMPTY_ERROR_COUNTS,
+  storyAnnotations: ReadonlyMap<string, StoryAnnotationSummary> = EMPTY_ANNOTATION_SUMMARIES,
   depth = 0,
 ): readonly TreeRow[] => {
   const folderRows = node.folders.flatMap((folder): readonly TreeRow[] => {
@@ -114,22 +144,36 @@ export const flattenTreeRows = (
       isOpen,
       count: folder.totalStoryCount,
       errorCount: folder.errorStoryCount,
+      annotationCount: folder.annotatedStoryCount,
+      annotationSeverity: folder.worstAnnotationSeverity,
     };
     return isOpen
       ? [
           header,
-          ...flattenTreeRows(folder, collapsedFolders, forceOpen, storyErrorCounts, depth + 1),
+          ...flattenTreeRows(
+            folder,
+            collapsedFolders,
+            forceOpen,
+            storyErrorCounts,
+            storyAnnotations,
+            depth + 1,
+          ),
         ]
       : [header];
   });
 
-  const storyRows: readonly TreeRow[] = node.stories.map((story) => ({
-    kind: 'story',
-    key: `story:${story.id}`,
-    story,
-    depth,
-    errorCount: storyErrorCounts.get(story.id) ?? 0,
-  }));
+  const storyRows: readonly TreeRow[] = node.stories.map((story) => {
+    const annSummary = storyAnnotations.get(story.id);
+    return {
+      kind: 'story',
+      key: `story:${story.id}`,
+      story,
+      depth,
+      errorCount: storyErrorCounts.get(story.id) ?? 0,
+      annotationCount: annSummary?.count ?? 0,
+      annotationSeverity: annSummary?.worstSeverity,
+    };
+  });
 
   return [...folderRows, ...storyRows];
 };

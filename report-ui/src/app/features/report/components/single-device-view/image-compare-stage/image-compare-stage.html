@@ -1,0 +1,90 @@
+<div class="compare-stage">
+  @if (hasCompareControls()) {
+    <div class="compare-bar">
+      @if (modeOptions().length > 1) {
+        <app-segmented-control
+          [options]="modeOptions()"
+          [value]="mode()"
+          [ariaLabel]="i18n.t('compare.modeAriaLabel')"
+          (valueChange)="setMode($event)"
+        />
+      }
+
+      @if (regions().length > 0) {
+        <button
+          type="button"
+          class="region-toggle-btn"
+          [class.active]="showRegions()"
+          [attr.aria-pressed]="showRegions()"
+          [title]="i18n.t('compare.toggleRegionsTitle')"
+          (click)="toggleRegions()"
+        >
+          {{ i18n.t('compare.regions', { count: regions().length }) }}
+        </button>
+      }
+    </div>
+  }
+
+  @if (mode() === 'split' && images().before; as beforeSrc) {
+    <div class="split-wrap">
+      <div class="image-box">
+        <img
+          [src]="afterSrc()"
+          [alt]="alt() + ' (After)'"
+          [class.actual]="actualSize()"
+          [class.fit]="!actualSize()"
+          (load)="onImageLoad($event)"
+        />
+        <img
+          class="split-before-img"
+          [src]="beforeSrc"
+          [alt]="alt() + ' (Before)'"
+          [class.actual]="actualSize()"
+          [class.fit]="!actualSize()"
+          [style.clip-path]="'inset(0 ' + (100 - splitPercent()) + '% 0 0)'"
+        />
+        <div class="split-divider" [style.left.%]="splitPercent()" aria-hidden="true">
+          <span class="split-handle">&harr;</span>
+        </div>
+        <span class="split-tag split-tag-left">{{ i18n.t('compare.before') }}</span>
+        <span class="split-tag split-tag-right">{{ i18n.t('compare.after') }}</span>
+      </div>
+
+      <input
+        type="range"
+        class="split-range"
+        min="0"
+        max="100"
+        [value]="splitPercent()"
+        [attr.aria-label]="i18n.t('compare.splitLabel')"
+        (input)="onSplitInput($event)"
+      />
+    </div>
+  } @else {
+    <div class="image-box">
+      <button
+        type="button"
+        class="zoom-trigger"
+        [class.actual]="actualSize()"
+        [title]="i18n.t('stage.toggleZoomTitle')"
+        (click)="toggleActualSize.emit()"
+      >
+        <img
+          [src]="activeSingleSrc()"
+          [alt]="alt()"
+          [class.actual]="actualSize()"
+          [class.fit]="!actualSize()"
+          (load)="onImageLoad($event)"
+        />
+      </button>
+
+      @if (shouldRenderRegions()) {
+        <app-region-overlay
+          [regions]="regions()"
+          [imageWidth]="imageDimensions().width"
+          [imageHeight]="imageDimensions().height"
+        />
+      }
+    </div>
+  }
+</div>

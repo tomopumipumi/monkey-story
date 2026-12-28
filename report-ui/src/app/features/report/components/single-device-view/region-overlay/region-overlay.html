@@ -1,0 +1,85 @@
+@if (imageWidth() > 0 && imageHeight() > 0 && shapes().length > 0) {
+  <div class="overlay-layer" aria-hidden="true">
+    <svg
+      class="overlay-svg"
+      [attr.viewBox]="'0 0 ' + imageWidth() + ' ' + imageHeight()"
+      preserveAspectRatio="none"
+    >
+      @for (s of shapes(); track s.key) {
+        @switch (s.kind) {
+          @case ('rect') {
+            <rect
+              class="region-shape"
+              [class.active]="activeKey() === s.key"
+              [attr.x]="s.x"
+              [attr.y]="s.y"
+              [attr.width]="s.width"
+              [attr.height]="s.height"
+              [attr.stroke]="s.color"
+              [attr.fill]="s.color"
+              [attr.stroke-width]="strokeUnit()"
+              (mouseenter)="setActive(s.key)"
+              (mouseleave)="setActive(null)"
+            >
+              <title>{{ s.label }}</title>
+            </rect>
+          }
+          @case ('circle') {
+            <circle
+              class="region-shape"
+              [class.active]="activeKey() === s.key"
+              [attr.cx]="s.cx"
+              [attr.cy]="s.cy"
+              [attr.r]="s.r"
+              [attr.stroke]="s.color"
+              [attr.fill]="s.color"
+              [attr.stroke-width]="strokeUnit()"
+              (mouseenter)="setActive(s.key)"
+              (mouseleave)="setActive(null)"
+            >
+              <title>{{ s.label }}</title>
+            </circle>
+          }
+          @case ('point') {
+            <g
+              class="region-point"
+              [class.active]="activeKey() === s.key"
+              (mouseenter)="setActive(s.key)"
+              (mouseleave)="setActive(null)"
+            >
+              <circle
+                [attr.cx]="s.x"
+                [attr.cy]="s.y"
+                [attr.r]="strokeUnit() * 3.5"
+                [attr.stroke]="s.color"
+                [attr.fill]="s.color"
+                fill-opacity="0.25"
+                [attr.stroke-width]="strokeUnit()"
+              />
+              <circle
+                [attr.cx]="s.x"
+                [attr.cy]="s.y"
+                [attr.r]="strokeUnit()"
+                [attr.fill]="s.color"
+              />
+              <title>{{ s.label }}</title>
+            </g>
+          }
+        }
+      }
+    </svg>
+
+    @if (activeShape(); as current) {
+      @if (tooltipStyle(); as pos) {
+        <div
+          class="region-tooltip"
+          [style.left]="pos.left"
+          [style.top]="pos.top"
+          [style.border-color]="pos.borderColor"
+        >
+          {{ current.label }}
+        </div>
+      }
+    }
+  </div>
+}

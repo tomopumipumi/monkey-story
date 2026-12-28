@@ -1,0 +1,246 @@
+.ann-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ann-heading {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ann-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ann-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left-width: 3px;
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ann-card.sev-error {
+  border-left-color: var(--danger);
+}
+
+.ann-card.sev-warn {
+  border-left-color: var(--warn);
+}
+
+.ann-card.sev-info {
+  border-left-color: var(--accent);
+}
+
+.ann-card.sev-pass {
+  border-left-color: var(--ok);
+}
+
+.ann-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ann-head-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.ann-label {
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.ann-source {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.device-pill {
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.device-pill.clickable {
+  cursor: pointer;
+  color: var(--accent);
+}
+
+.device-pill.clickable:hover {
+  border-color: var(--accent);
+}
+
+.ann-message {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.ann-details {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.55;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.md-p {
+  margin: 0;
+}
+
+.md-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.md-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 5px;
+  color: var(--text);
+}
+
+.md-pre {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  overflow-x: auto;
+  color: var(--text);
+}
+
+.md-link {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.md-link:hover {
+  text-decoration: underline;
+}
+
+.ann-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ann-metric {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.ann-metric-label {
+  color: var(--muted);
+}
+
+.ann-metric.tone-ok strong {
+  color: var(--ok);
+}
+
+.ann-metric.tone-warn strong {
+  color: var(--warn);
+}
+
+.ann-metric.tone-danger strong {
+  color: var(--danger);
+}
+
+.ann-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ann-tags,
+.ann-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ann-tag {
+  font-size: 10.5px;
+  color: var(--muted);
+  background: var(--surface-hover);
+  border-radius: 999px;
+  padding: 1px 7px;
+}
+
+.ann-code-loc {
+  display: flex;
+  align-items: center;
+}
+
+.code-loc-btn,
+.code-loc-static {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.code-loc-btn {
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.code-loc-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.code-loc-static {
+  color: var(--muted);
+}
+
+.code-loc-btn code,
+.code-loc-static code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

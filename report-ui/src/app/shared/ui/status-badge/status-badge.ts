@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 
-export type BadgeTone = 'ok' | 'danger' | 'neutral';
+export type BadgeTone = 'ok' | 'warn' | 'info' | 'danger' | 'neutral';
 
 @Component({
   selector: 'app-status-badge',

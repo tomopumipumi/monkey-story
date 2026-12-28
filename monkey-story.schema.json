@@ -73,6 +73,11 @@
 					"type": "boolean",
 					"default": true,
 					"description": "Embed .stories.mc source code into the HTML report (set false when sharing visual-only reports)."
+				},
+				"keepAnnotations": {
+					"type": "boolean",
+					"default": false,
+					"description": "Preserve an existing annotations.json in the report directory across capture runs. When false (default), stale annotations.json is removed to avoid mismatching outdated feedback with new screenshots."
 				}
 			}
 		}

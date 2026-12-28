@@ -20,12 +20,26 @@
       [storyCount]="store.filteredStories().length"
       [errorStoryCount]="store.totalErrorStoryCount()"
       [errorsOnly]="store.errorsOnly()"
+      [hasAnnotations]="store.hasAnnotations()"
+      [annotatedStoryCount]="store.totalAnnotatedStoryCount()"
+      [annotatedOnly]="store.annotatedOnly()"
+      [severityFilter]="store.severityFilter()"
+      [sourceFilter]="store.sourceFilter()"
+      [tagFilter]="store.tagFilter()"
+      [availableSources]="store.availableAnnotationSources()"
+      [availableTags]="store.availableAnnotationTags()"
+      [isAnnotationFilterActive]="store.isAnnotationFilterActive()"
       [search]="store.search()"
       [rows]="store.treeRows()"
       [selectedStoryId]="store.selectedStoryId()"
       [showCloseButton]="store.isCompactViewport()"
       (searchChange)="store.setSearch($event)"
       (toggleErrorsOnly)="store.toggleErrorsOnly()"
+      (toggleAnnotatedOnly)="store.toggleAnnotatedOnly()"
+      (severityFilterChange)="store.setSeverityFilter($event)"
+      (sourceFilterChange)="store.setSourceFilter($event)"
+      (tagFilterChange)="store.setTagFilter($event)"
+      (resetAnnotationFilters)="store.resetAnnotationFilters()"
       (toggleFolder)="store.toggleFolder($event)"
       (selectStory)="store.selectStory($event)"
       (expandAll)="store.expandAllFolders()"
@@ -65,9 +79,12 @@
       [bgMode]="store.bgMode()"
       [hasSources]="store.hasSources()"
       [showSource]="store.showSource()"
+      [hasAnnotations]="store.hasAnnotations()"
       [sidebarOpen]="store.isSidebarVisible()"
       (toggleSidebar)="store.toggleSidebar()"
       (toggleSource)="store.toggleSource()"
+      (loadAnnotationsFile)="store.loadAnnotationsFromText($event)"
+      (clearAnnotations)="store.clearAnnotations()"
       (viewModeChange)="store.setViewMode($event)"
       (deviceSelect)="store.selectDevice($event)"
       (prevDevice)="store.stepDevice(-1)"
@@ -82,23 +99,66 @@
       [class]="'stage bg-' + store.bgMode()"
       [class.hidden]="isSourceMaximized()"
     >
+      @if (store.annotationsLoadError(); as loadErr) {
+        <div class="ann-error-bar" role="alert">
+          <span>{{ i18n.t('annotations.invalidFile', { detail: loadErr }) }}</span>
+          <button type="button" class="ann-error-dismiss" (click)="store.dismissAnnotationsError()">
+            {{ i18n.t('annotations.dismissError') }}
+          </button>
+        </div>
+      }
+
+      <app-annotations-summary-banner
+        [summary]="store.annotationSummary()"
+        [reportAnnotations]="store.reportLevelAnnotations()"
+        [sources]="store.annotationSources()"
+        [availableSourceFiles]="store.availableSourceFiles()"
+        (jumpToCode)="store.jumpToCodeLocation($event)"
+      />
+
       @if (store.selectedStory(); as story) {
         @if (store.viewMode() === 'all') {
           <app-device-grid
             [story]="story"
             [devices]="store.devices()"
             [cardMinWidth]="store.cardMinWidth()"
+            [annotations]="store.filteredAnnotations()"
             (selectDevice)="store.openSingleDevice($event)"
           />
+
+          @if (store.selectedStoryAnnotations().length > 0) {
+            <div class="stage-annotations">
+              <app-annotation-detail-list
+                [annotations]="store.selectedStoryAnnotations()"
+                [sources]="store.annotationSources()"
+                [allowDeviceSelect]="true"
+                [availableSourceFiles]="store.availableSourceFiles()"
+                (selectDevice)="store.openSingleDevice($event)"
+                (jumpToCode)="store.jumpToCodeLocation($event)"
+              />
+            </div>
+          }
         } @else {
           <app-single-device-view
             [story]="story"
             [device]="store.selectedDevice()"
             [devices]="store.devices()"
             [actualSize]="store.actualSize()"
+            [annotations]="store.selectedSingleDeviceAnnotations()"
             (selectDevice)="store.selectDevice($event)"
             (toggleActualSize)="store.toggleActualSize()"
           />
+
+          @if (store.selectedSingleDeviceAnnotations().length > 0) {
+            <div class="stage-annotations">
+              <app-annotation-detail-list
+                [annotations]="store.selectedSingleDeviceAnnotations()"
+                [sources]="store.annotationSources()"
+                [availableSourceFiles]="store.availableSourceFiles()"
+                (jumpToCode)="store.jumpToCodeLocation($event)"
+              />
+            </div>
+          }
         }
       } @else {
         <app-empty-state
@@ -123,9 +183,18 @@
       <app-story-source-panel
         [source]="store.selectedStorySource()"
         [maximized]="store.sourcePanelMaximized()"
+        [jumpToken]="store.sourceJumpToken()"
         (toggleMaximize)="store.toggleSourcePanelMaximized()"
         (closePanel)="store.setShowSource(false)"
       />
     }
   </main>
+
+  @if (isDraggingFile()) {
+    <div class="drop-overlay" aria-live="polite">
+      <div class="drop-overlay-box">
+        {{ i18n.t('annotations.dropHint') }}
+      </div>
+    </div>
+  }
 </div>
