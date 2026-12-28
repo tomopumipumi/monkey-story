@@ -26,6 +26,7 @@ import type { ResolvedStorySource } from '../../report.store';
 export class StorySourcePanel {
   readonly source = input<ResolvedStorySource | undefined>(undefined);
   readonly maximized = input<boolean>(false);
+  readonly jumpToken = input<number>(0);
 
   readonly toggleMaximize = output<void>();
   readonly closePanel = output<void>();
@@ -53,6 +54,7 @@ export class StorySourcePanel {
 
   constructor() {
     effect(() => {
+      this.jumpToken();
       const current = this.source();
       const targetLine = current?.startLine;
       if (!current || !targetLine) return;

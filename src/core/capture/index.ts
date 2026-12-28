@@ -10,4 +10,5 @@ export type {
 	CaptureReportData,
 	FolderSourceEntry,
 	RunAllDeviceCapturesOptions,
+	StorySourceLocation,
 } from "./types";

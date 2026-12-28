@@ -1,8 +1,10 @@
 import { Component, input, output } from '@angular/core';
+import type { ReportAnnotation } from '../../../../shared/models/annotations.model';
 import type {
   CaptureDeviceResult,
   CapturedStoryItem,
 } from '../../../../shared/models/report.model';
+import { selectDeviceCardAnnotations } from '../../data/annotations.data';
 import { DeviceCard } from './device-card/device-card';
 
 @Component({
@@ -14,6 +16,7 @@ import { DeviceCard } from './device-card/device-card';
         <app-device-card
           [story]="story()"
           [device]="dev"
+          [annotations]="getDeviceAnnotations(dev.deviceId)"
           (selectDevice)="selectDevice.emit($event)"
         />
       }
@@ -38,6 +41,11 @@ export class DeviceGrid {
   readonly story = input.required<CapturedStoryItem>();
   readonly devices = input.required<readonly CaptureDeviceResult[]>();
   readonly cardMinWidth = input<number>(250);
+  readonly annotations = input<readonly ReportAnnotation[]>([]);
 
   readonly selectDevice = output<string>();
+
+  protected getDeviceAnnotations(deviceId: string): readonly ReportAnnotation[] {
+    return selectDeviceCardAnnotations(this.annotations(), this.story().id, deviceId);
+  }
 }

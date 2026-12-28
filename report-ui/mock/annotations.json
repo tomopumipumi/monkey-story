@@ -1,0 +1,172 @@
+{
+  "$schema": "./annotations.schema.json",
+  "version": 1,
+  "generatedAt": "2026-12-28T13:00:00Z",
+  "summary": {
+    "title": "PR #42 Visual & AI Review",
+    "status": "warn",
+    "description": "Pixel diff and layout checks against the main branch baseline across 3 devices.",
+    "baseline": {
+      "label": "main",
+      "branch": "main",
+      "commit": "a1b2c3d4e5f67890",
+      "generatedAt": "2026-12-27T09:00:00Z",
+      "url": "https://github.com/example/basic-watch-app/commit/a1b2c3d"
+    },
+    "metrics": [
+      { "key": "changed", "label": "Changed", "value": 2, "tone": "warn" },
+      { "key": "errors", "label": "Errors", "value": 1, "tone": "danger" },
+      { "key": "passed", "label": "Passed", "value": 1, "tone": "ok" },
+      { "key": "max_diff", "label": "Max Diff", "value": 4.82, "unit": "%", "tone": "neutral" }
+    ],
+    "links": [
+      { "label": "CI Workflow Run", "url": "https://github.com/example/basic-watch-app/actions" },
+      { "label": "PR #42", "url": "https://github.com/example/basic-watch-app/pull/42" }
+    ]
+  },
+  "sources": {
+    "vrt": {
+      "label": "Pixelmatch VRT",
+      "kind": "vrt",
+      "version": "1.0.0",
+      "generatedAt": "2026-12-28T12:58:00Z"
+    },
+    "ai": {
+      "label": "AI UI Reviewer",
+      "kind": "ai",
+      "model": "gemini-2.5-pro",
+      "generatedAt": "2026-12-28T12:59:30Z"
+    },
+    "human": {
+      "label": "QA Note",
+      "kind": "human"
+    }
+  },
+  "annotations": [
+    {
+      "id": "report-note-1",
+      "source": "human",
+      "target": {},
+      "severity": "info",
+      "label": "fr965 build failure is unrelated to this PR",
+      "message": "Tracking layout resource fix in a separate issue.",
+      "tags": ["ci", "known-issue"],
+      "links": [
+        { "label": "Issue #39", "url": "https://github.com/example/basic-watch-app/issues/39" }
+      ]
+    },
+    {
+      "id": "todocard-venu3-vrt",
+      "source": "vrt",
+      "target": {
+        "storyId": "Components/TodoCard::Active High",
+        "device": "venu3"
+      },
+      "severity": "warn",
+      "label": "4.82% pixel diff",
+      "message": "Top accent ring shifted downward compared to main.",
+      "details": "Detected visual diff in **Active High** on `venu3`.\n\n- Changed pixels: **4,936 px**\n- Threshold: `0.1`\n- Reference: [VRT Guide](https://example.com/vrt)\n\n```mc\ndc.drawCircle(cx, cy, r);\n```",
+      "tags": ["vrt", "layout"],
+      "metrics": [
+        { "label": "Diff", "value": 4.82, "unit": "%", "tone": "warn" },
+        { "label": "Pixels", "value": 4936, "unit": "px", "tone": "neutral" }
+      ],
+      "regions": [
+        {
+          "shape": "rect",
+          "units": "px",
+          "x": 64,
+          "y": 40,
+          "width": 192,
+          "height": 72,
+          "label": "Header shift",
+          "severity": "warn"
+        }
+      ],
+      "codeLocation": {
+        "file": "source/components/TodoCard.stories.mc",
+        "line": 17,
+        "endLine": 21
+      }
+    },
+    {
+      "id": "todocard-venu3-ai",
+      "source": "ai",
+      "target": {
+        "storyId": "Components/TodoCard::Active High",
+        "device": "venu3"
+      },
+      "severity": "info",
+      "label": "Contrast check passed",
+      "message": "Title text contrast ratio exceeds 7:1 against the dark dial.",
+      "tags": ["a11y", "contrast"],
+      "metrics": [{ "label": "Contrast", "value": "12.4:1", "tone": "ok" }]
+    },
+    {
+      "id": "todocard-venu3s-ai",
+      "source": "ai",
+      "target": {
+        "storyId": "Components/TodoCard::Active High",
+        "device": "venu3s"
+      },
+      "severity": "error",
+      "label": "Bezel clipping risk on 390px round display",
+      "message": "Title text approaches the outer curved safe area on smaller watches.",
+      "details": "On **venu3s**, the horizontal margin is tight near the top edge.\n\n- Use `StoryTheme.getSafeLineWidth(w, y)` or reduce font from `FONT_SMALL` to `FONT_TINY`.\n- Verify with longer localized labels.",
+      "tags": ["layout", "clipping", "small-screen"],
+      "regions": [
+        {
+          "shape": "circle",
+          "units": "ratio",
+          "cx": 0.5,
+          "cy": 0.5,
+          "r": 0.45,
+          "label": "Safe area",
+          "severity": "error"
+        }
+      ],
+      "codeLocation": {
+        "file": "source/components/TodoCard.stories.mc",
+        "line": 7,
+        "endLine": 10
+      }
+    },
+    {
+      "id": "todocard-shared-note",
+      "source": "human",
+      "target": {
+        "storyId": "Components/TodoCard::Active High"
+      },
+      "severity": "info",
+      "label": "Shared design spec note",
+      "message": "This annotation targets all devices for TodoCard / Active High.",
+      "tags": ["design-spec"]
+    },
+    {
+      "id": "todoprogress-venu3-pass",
+      "source": "vrt",
+      "target": {
+        "storyId": "Components/TodoProgress::In Progress",
+        "device": "venu3"
+      },
+      "severity": "pass",
+      "label": "0.00% diff",
+      "message": "Matches baseline pixel-for-pixel.",
+      "tags": ["vrt"],
+      "metrics": [{ "label": "Diff", "value": 0, "unit": "%", "tone": "ok" }]
+    },
+    {
+      "id": "home-venu3s-ai",
+      "source": "ai",
+      "target": {
+        "storyId": "Screens/Home::Default",
+        "device": "venu3s"
+      },
+      "severity": "error",
+      "label": "Runtime crash detected",
+      "message": "HomeView.onUpdate threw Null Reference Error during capture.",
+      "details": "Check initialization order before calling `onUpdate(dc)`:\n\n- Guard nullable model references in `HomeView`.\n- Confirm `:setup` populates required state.",
+      "tags": ["runtime", "crash"]
+    }
+  ]
+}

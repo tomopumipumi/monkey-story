@@ -19,6 +19,70 @@
       <span>{{ i18n.t('sidebar.errorsOnly', { count: errorStoryCount() }) }}</span>
     </button>
   }
+  @if (hasAnnotations()) {
+    <div class="ann-filter-block">
+      <button
+        type="button"
+        class="filter-toggle-btn ann-toggle"
+        [class.active]="annotatedOnly()"
+        [attr.aria-pressed]="annotatedOnly()"
+        [title]="i18n.t('sidebar.annotatedOnlyTitle')"
+        (click)="toggleAnnotatedOnly.emit()"
+      >
+        <span class="ann-dot" aria-hidden="true"></span>
+        <span>{{ i18n.t('sidebar.annotatedOnly', { count: annotatedStoryCount() }) }}</span>
+      </button>
+
+      <div class="ann-filter-selects">
+        <select
+          class="filter-select"
+          [attr.aria-label]="i18n.t('sidebar.filterSeverity')"
+          [value]="severityFilter()"
+          (change)="onSeverityChange($event)"
+        >
+          <option value="all">{{ i18n.t('sidebar.filterSeverity') }}</option>
+          <option value="error">{{ i18n.t('annotations.severity.error') }}</option>
+          <option value="warn">{{ i18n.t('annotations.severity.warn') }}</option>
+          <option value="info">{{ i18n.t('annotations.severity.info') }}</option>
+          <option value="pass">{{ i18n.t('annotations.severity.pass') }}</option>
+        </select>
+
+        @if (availableSources().length > 1) {
+          <select
+            class="filter-select"
+            [attr.aria-label]="i18n.t('sidebar.filterSource')"
+            [value]="sourceFilter()"
+            (change)="onSourceChange($event)"
+          >
+            <option value="all">{{ i18n.t('sidebar.filterSource') }}</option>
+            @for (src of availableSources(); track src) {
+              <option [value]="src">{{ src }}</option>
+            }
+          </select>
+        }
+
+        @if (availableTags().length > 0) {
+          <select
+            class="filter-select"
+            [attr.aria-label]="i18n.t('sidebar.filterTag')"
+            [value]="tagFilter()"
+            (change)="onTagChange($event)"
+          >
+            <option value="all">{{ i18n.t('sidebar.filterTag') }}</option>
+            @for (tag of availableTags(); track tag) {
+              <option [value]="tag">#{{ tag }}</option>
+            }
+          </select>
+        }
+
+        @if (annotatedOnly() || isAnnotationFilterActive()) {
+          <button type="button" class="link-btn" (click)="resetAnnotationFilters.emit()">
+            {{ i18n.t('sidebar.resetFilters') }}
+          </button>
+        }
+      </div>
+    </div>
+  }
   <div class="tree-actions">
     <span>{{ i18n.t('sidebar.storiesCount', { count: storyCount() }) }}</span>
     <div>

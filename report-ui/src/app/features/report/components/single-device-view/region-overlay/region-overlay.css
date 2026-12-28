@@ -1,0 +1,52 @@
+:host {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.overlay-layer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.overlay-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.region-shape {
+  pointer-events: auto;
+  fill-opacity: 0.12;
+  transition: fill-opacity 0.12s ease;
+  cursor: help;
+}
+
+.region-shape.active,
+.region-shape:hover {
+  fill-opacity: 0.24;
+}
+
+.region-point {
+  pointer-events: auto;
+  cursor: help;
+}
+
+.region-tooltip {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(13, 17, 23, 0.94);
+  border: 1px solid var(--accent);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  z-index: 10;
+}

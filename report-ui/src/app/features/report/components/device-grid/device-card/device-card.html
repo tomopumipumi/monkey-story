@@ -21,4 +21,15 @@
       <app-story-outcome-fallback [outcome]="current" />
     }
   </div>
+  @if (topAnnotation(); as top) {
+    <div class="card-ann-strip">
+      <app-status-badge [label]="severityLabel(top.severity)" [tone]="severityTone(top.severity)" />
+      <span class="card-ann-label" [title]="top.message ?? top.label">{{ top.label }}</span>
+      @if (extraAnnotationCount() > 0) {
+        <span class="card-ann-more">
+          {{ i18n.t('annotations.moreCount', { count: extraAnnotationCount() }) }}
+        </span>
+      }
+    </div>
+  }
 </button>

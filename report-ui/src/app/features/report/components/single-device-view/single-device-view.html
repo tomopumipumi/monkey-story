@@ -4,20 +4,13 @@
       <div class="single-preview">
         <div class="single-frame">
           @if (current.kind === 'captured') {
-            <button
-              type="button"
-              class="zoom-trigger"
-              [class.actual]="actualSize()"
-              [title]="i18n.t('stage.toggleZoomTitle')"
-              (click)="toggleActualSize.emit()"
-            >
-              <img
-                [src]="current.imageSrc"
-                [alt]="dev.deviceId + ' - ' + story().label"
-                [class.actual]="actualSize()"
-                [class.fit]="!actualSize()"
-              />
-            </button>
+            <app-image-compare-stage
+              [afterSrc]="current.imageSrc"
+              [alt]="dev.deviceId + ' - ' + story().label"
+              [actualSize]="actualSize()"
+              [annotations]="annotations()"
+              (toggleActualSize)="toggleActualSize.emit()"
+            />
           } @else {
             <app-story-outcome-fallback [outcome]="current" [showDeviceStatusTitle]="true" />
           }

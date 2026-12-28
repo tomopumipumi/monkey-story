@@ -1,6 +1,8 @@
 import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { I18nStore } from '../../shared/i18n/i18n.store';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
+import { AnnotationDetailList } from './components/annotation-detail-list/annotation-detail-list';
+import { AnnotationsSummaryBanner } from './components/annotations-summary-banner/annotations-summary-banner';
 import { DeviceGrid } from './components/device-grid/device-grid';
 import { ReportToolbar } from './components/report-toolbar/report-toolbar';
 import { SidebarResizer } from './components/sidebar-resizer/sidebar-resizer';
@@ -23,6 +25,8 @@ import {
     SidebarTree,
     SidebarResizer,
     ReportToolbar,
+    AnnotationsSummaryBanner,
+    AnnotationDetailList,
     DeviceGrid,
     SingleDeviceView,
     SourcePanelResizer,
@@ -32,6 +36,10 @@ import {
   host: {
     '(window:keydown)': 'onKeydown($event)',
     '(window:resize)': 'onWindowResize()',
+    '(window:dragenter)': 'onDragEnter($event)',
+    '(window:dragover)': 'onDragOver($event)',
+    '(window:dragleave)': 'onDragLeave($event)',
+    '(window:drop)': 'onDrop($event)',
   },
   templateUrl: './report-shell.html',
   styleUrl: './report-shell.css',
@@ -45,8 +53,10 @@ export class ReportShell {
   protected readonly maxSourcePanelHeight = signal(getMaxSourcePanelHeight());
   protected readonly isResizing = signal(false);
   protected readonly isResizingSource = signal(false);
+  protected readonly isDraggingFile = signal(false);
 
   private readonly destroyRef = inject(DestroyRef);
+  private dragDepth = 0;
 
   protected readonly isSourceOpen = computed(
     () => this.store.hasSources() && this.store.showSource(),
@@ -78,6 +88,48 @@ export class ReportShell {
     };
     media.addEventListener('change', onChange);
     this.destroyRef.onDestroy(() => media.removeEventListener('change', onChange));
+  }
+
+  private hasDraggedFiles(event: DragEvent): boolean {
+    return Array.from(event.dataTransfer?.types ?? []).includes('Files');
+  }
+
+  protected onDragEnter(event: DragEvent): void {
+    if (!this.hasDraggedFiles(event)) return;
+    event.preventDefault();
+    this.dragDepth += 1;
+    this.isDraggingFile.set(true);
+  }
+
+  protected onDragOver(event: DragEvent): void {
+    if (!this.hasDraggedFiles(event)) return;
+    event.preventDefault();
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = 'copy';
+    }
+  }
+
+  protected onDragLeave(event: DragEvent): void {
+    if (!this.isDraggingFile()) return;
+    event.preventDefault();
+    this.dragDepth = Math.max(0, this.dragDepth - 1);
+    if (this.dragDepth === 0) {
+      this.isDraggingFile.set(false);
+    }
+  }
+
+  protected async onDrop(event: DragEvent): Promise<void> {
+    if (!this.hasDraggedFiles(event)) return;
+    event.preventDefault();
+    this.dragDepth = 0;
+    this.isDraggingFile.set(false);
+
+    const files = Array.from(event.dataTransfer?.files ?? []);
+    const target = files.find((f) => f.name.toLowerCase().endsWith('.json')) ?? files[0];
+    if (!target) return;
+
+    const text = await target.text();
+    this.store.loadAnnotationsFromText(text);
   }
 
   protected onWindowResize(): void {

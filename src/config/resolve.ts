@@ -25,6 +25,7 @@ const JUNGLE_TYPECHECK_MAP: Readonly<Record<string, TypecheckLevel>> = {
 const DEFAULT_CAPTURE_DISPLAY: CaptureDisplayMode = "auto";
 
 const DEFAULT_CAPTURE_INCLUDE_SOURCE = true;
+const DEFAULT_CAPTURE_KEEP_ANNOTATIONS = false;
 
 const isCaptureDisplayMode = (value: unknown): value is CaptureDisplayMode =>
 	value === "auto" || value === "gui" || value === "xvfb";
@@ -124,6 +125,15 @@ const validateCaptureConfig = (
 	) {
 		throw new Error(
 			`[monkey-story] Invalid "capture.includeSource" in "${fullPath}": expected a boolean.`,
+		);
+	}
+
+	if (
+		rawCapture.keepAnnotations !== undefined &&
+		typeof rawCapture.keepAnnotations !== "boolean"
+	) {
+		throw new Error(
+			`[monkey-story] Invalid "capture.keepAnnotations" in "${fullPath}": expected a boolean.`,
 		);
 	}
 
@@ -410,6 +420,8 @@ export const resolveConfig = (
 			reportDir: user.capture?.reportDir?.trim() || undefined,
 			includeSource:
 				user.capture?.includeSource ?? DEFAULT_CAPTURE_INCLUDE_SOURCE,
+			keepAnnotations:
+				user.capture?.keepAnnotations ?? DEFAULT_CAPTURE_KEEP_ANNOTATIONS,
 		},
 		typecheckLevel:
 			overrides.typecheckLevel ??
