@@ -22,3 +22,5 @@ Documentation for monkey-story, a UI component preview and automated screenshot 
 | `monkey-story capture`  | Capture all stories across devices and generate an interactive HTML visual report |
 | `monkey-story build`    | Build a standalone `.prg` file for sideloading onto a watch                       |
 | `monkey-story generate` | Generate files under `.monkey-story/` only                                        |
+| `monkey-story ai-context` | Print or export the bundled AI context reference (`llms-full.md`)                 |
+| `monkey-story schema`     | Print or export bundled JSON Schemas (`config` / `annotations`)                   |

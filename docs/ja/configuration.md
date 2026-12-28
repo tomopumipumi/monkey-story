@@ -70,16 +70,16 @@
 
 ## `capture` 項目
 
-| キー            | 型                          | デフォルト              | 説明                                                     |
-| --------------- | --------------------------- | ----------------------- | -------------------------------------------------------- |
-| `devices`       | `string[]`                  | `manifest.xml` の全機種 | 撮影対象デバイス ID の一覧                               |
-| `display`       | `"auto" \| "gui" \| "xvfb"` | `"auto"`                | Linux でのディスプレイ方式                               |
-| `delayMs`       | `number`                    | `900`                   | `ready` 出力から次の Story へ進むまでの待機時間（ms）    |
-| `settleMs`      | `number`                    | `250`                   | 描画完了から `ready` を出力するまでの待機時間（ms）      |
-| `timeoutMs`     | `number`                    | 未設定（ストール検知）  | 1 デバイスあたりの最大待機時間（ms）                     |
-| `reportDir`     | `string`                    | `"<outDir>/report"`     | HTML レポートと画像の出力先                              |
-| `includeSource` | `boolean`                   | `true`                  | `.stories.mc` のソースコードを HTML レポートに埋め込むか |
-| `keepAnnotations` | `boolean` | `false` | 再キャプチャ時に `reportDir` 内の既存 `annotations.json` を保持するか（デフォルトは古い `annotations.json` を削除） |
+| キー              | 型                          | デフォルト              | 説明                                                                                                                |
+| ----------------- | --------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `devices`         | `string[]`                  | `manifest.xml` の全機種 | 撮影対象デバイス ID の一覧                                                                                          |
+| `display`         | `"auto" \| "gui" \| "xvfb"` | `"auto"`                | Linux でのディスプレイ方式                                                                                          |
+| `delayMs`         | `number`                    | `900`                   | `ready` 出力から次の Story へ進むまでの待機時間（ms）                                                               |
+| `settleMs`        | `number`                    | `250`                   | 描画完了から `ready` を出力するまでの待機時間（ms）                                                                 |
+| `timeoutMs`       | `number`                    | 未設定（ストール検知）  | 1 デバイスあたりの最大待機時間（ms）                                                                                |
+| `reportDir`       | `string`                    | `"<outDir>/report"`     | HTML レポートと画像の出力先                                                                                         |
+| `includeSource`   | `boolean`                   | `true`                  | `.stories.mc` のソースコードを HTML レポートに埋め込むか                                                            |
+| `keepAnnotations` | `boolean`                   | `false`                 | 再キャプチャ時に `reportDir` 内の既存 `annotations.json` を保持するか（デフォルトは古い `annotations.json` を削除） |
 
 ## 値の優先順位
 

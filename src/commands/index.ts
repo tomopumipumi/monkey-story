@@ -1,3 +1,12 @@
+export {
+	type AssetCommandOptions,
+	normalizeSchemaTarget,
+	resolveBundledAssetPath,
+	resolvePackageRoot,
+	runAiContextCommand,
+	runSchemaCommand,
+	type SchemaTarget,
+} from "./assets";
 export { type BuildCommandOptions, runBuild } from "./build";
 export {
 	type CaptureCommandOptions,
